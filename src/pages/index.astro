@@ -80,20 +80,31 @@ const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
 
 const openSourceRepos = [
   {
+    owner: 'Joye-Co',
+    name: 'qqbot',
+    heading: 'qqbot (jiajia.fun)',
+    description: '把 QQ 群讨论沉淀为可搜索知识库与 MCP Server — jiajia.fun 现已开源',
+    fallbackStars: 4
+  },
+  {
+    owner: 'joyehuang',
     name: 'Learn-Open-Harness',
+    heading: 'Learn-Open-Harness',
     description: 'OpenHarness 零基础交互式教程 — Agent Loop、Tools、Memory、Multi-Agent',
     fallbackStars: 297
   },
   {
+    owner: 'joyehuang',
     name: 'minimind-notes',
+    heading: 'minimind-notes',
     description: '从零构建 LLM — Transformer、Pretraining、SFT 的原理与对照实验',
     fallbackStars: 93
   }
 ]
 
-async function fetchStars(repo: string, fallback: number) {
+async function fetchStars(owner: string, repo: string, fallback: number) {
   try {
-    const res = await fetch(`https://api.github.com/repos/joyehuang/${repo}`, {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
       headers: { Accept: 'application/vnd.github+json' }
     })
     if (!res.ok) return fallback
@@ -107,7 +118,7 @@ async function fetchStars(repo: string, fallback: number) {
 const openSource = await Promise.all(
   openSourceRepos.map(async (r) => ({
     ...r,
-    stars: await fetchStars(r.name, r.fallbackStars)
+    stars: await fetchStars(r.owner, r.name, r.fallbackStars)
   }))
 )
 
@@ -220,7 +231,7 @@ const latestTalk = talks[0]
               <div class='flex flex-wrap items-center gap-1.5 text-xs'>
                 <span class='jj-status'>
                   <span class='jj-coral-dot' aria-hidden='true'></span>
-                  <span>jiajia.fun · 290+ 条真实问答</span>
+                  <span>jiajia.fun · 290+ 条真实问答 · 已开源</span>
                 </span>
                 <span class='jj-chip jj-chip-method'>
                   <span class='jj-chip-dot' aria-hidden='true'></span>上下文与记忆
@@ -260,7 +271,7 @@ const latestTalk = talks[0]
 
               <p class='jj-body mt-2.5 text-sm leading-relaxed'>
                 群里做 AI Agent 的工程师问过、答过、纠正过的真实问题，整理成可搜索的答案与专题目录
-                —— 每一条结论都能直接回到原始讨论。
+                —— 每一条结论都能直接回到原始讨论，项目现已在 GitHub 开源。
               </p>
             </div>
 
@@ -275,20 +286,36 @@ const latestTalk = talks[0]
                   <span class='jj-md-code'>02.md</span>
                 </span>
               </div>
-              <a
-                href='https://jiajia.fun'
-                target='_blank'
-                rel='noopener noreferrer'
-                class='jj-cta text-sm no-underline'
-                data-analytics-event='project_link_click'
-                data-analytics-surface='home_product'
-                data-analytics-section='product'
-                data-analytics-project='jiajia'
-                data-analytics-link-type='site'
-              >
-                <span>去逛逛题库</span>
-                <span class='jj-cta-circle' aria-hidden='true'>↗</span>
-              </a>
+              <div class='flex flex-wrap items-center gap-2'>
+                <a
+                  href='https://github.com/Joye-Co/qqbot'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  class='jj-starter-pill no-underline'
+                  data-analytics-event='project_link_click'
+                  data-analytics-surface='home_product'
+                  data-analytics-section='product'
+                  data-analytics-project='jiajia'
+                  data-analytics-link-type='github'
+                >
+                  <span>GitHub 开源</span>
+                  <span class='jj-pill-arrow' aria-hidden='true'>↗</span>
+                </a>
+                <a
+                  href='https://jiajia.fun'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  class='jj-cta text-sm no-underline'
+                  data-analytics-event='project_link_click'
+                  data-analytics-surface='home_product'
+                  data-analytics-section='product'
+                  data-analytics-project='jiajia'
+                  data-analytics-link-type='site'
+                >
+                  <span>去逛逛题库</span>
+                  <span class='jj-cta-circle' aria-hidden='true'>↗</span>
+                </a>
+              </div>
             </div>
           </div>
 
@@ -524,14 +551,14 @@ const latestTalk = talks[0]
         {
           openSource.map((repo) => (
             <LinkCard
-              heading={repo.name}
+              heading={repo.heading}
               subheading={repo.description}
               date={`⭐ ${repo.stars}`}
-              href={`https://github.com/joyehuang/${repo.name}`}
+              href={`https://github.com/${repo.owner}/${repo.name}`}
               data-analytics-event='github_link_click'
               data-analytics-surface='home_open_source'
               data-analytics-target='repo'
-              data-analytics-repo={repo.name}
+              data-analytics-repo={`${repo.owner}/${repo.name}`}
             />
           ))
         }

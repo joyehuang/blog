@@ -57,22 +57,34 @@ const allPostsByDate = (await getCollection('blogEn'))
 
 const openSourceRepos = [
   {
+    owner: 'Joye-Co',
+    name: 'qqbot',
+    heading: 'qqbot (jiajia.fun)',
+    description:
+      'Turn QQ group discussions into a searchable knowledge base & MCP server — open-sourced behind jiajia.fun',
+    fallbackStars: 4
+  },
+  {
+    owner: 'joyehuang',
     name: 'Learn-Open-Harness',
+    heading: 'Learn-Open-Harness',
     description:
       'A from-scratch interactive OpenHarness tutorial — Agent Loop, Tools, Memory, Multi-Agent',
     fallbackStars: 297
   },
   {
+    owner: 'joyehuang',
     name: 'minimind-notes',
+    heading: 'minimind-notes',
     description:
       'Building an LLM from scratch — the principles behind Transformer, Pretraining, and SFT, with side-by-side experiments',
     fallbackStars: 93
   }
 ]
 
-async function fetchStars(repo: string, fallback: number) {
+async function fetchStars(owner: string, repo: string, fallback: number) {
   try {
-    const res = await fetch(`https://api.github.com/repos/joyehuang/${repo}`, {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
       headers: { Accept: 'application/vnd.github+json' }
     })
     if (!res.ok) return fallback
@@ -86,7 +98,7 @@ async function fetchStars(repo: string, fallback: number) {
 const openSource = await Promise.all(
   openSourceRepos.map(async (r) => ({
     ...r,
-    stars: await fetchStars(r.name, r.fallbackStars)
+    stars: await fetchStars(r.owner, r.name, r.fallbackStars)
   }))
 )
 
@@ -309,14 +321,14 @@ const latestNotes = (await getCollection('notesEn'))
         {
           openSource.map((repo) => (
             <LinkCard
-              heading={repo.name}
+              heading={repo.heading}
               subheading={repo.description}
               date={`⭐ ${repo.stars}`}
-              href={`https://github.com/joyehuang/${repo.name}`}
+              href={`https://github.com/${repo.owner}/${repo.name}`}
               data-analytics-event='github_link_click'
               data-analytics-surface='home_open_source'
               data-analytics-target='repo'
-              data-analytics-repo={repo.name}
+              data-analytics-repo={`${repo.owner}/${repo.name}`}
             />
           ))
         }
