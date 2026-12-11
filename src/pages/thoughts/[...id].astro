@@ -1,0 +1,145 @@
+---
+/**
+ * Thoughts detail — /thoughts/<id>
+ */
+import { Image } from 'astro:assets'
+import { getCollection, render, type CollectionEntry } from 'astro:content'
+import { detailAvailable } from '@/lib/seo/drafts'
+import { contentLastModified } from '@/lib/seo/lastmod'
+
+import { MediumZoom } from 'astro-pure/advanced'
+import { Button, Icon } from 'astro-pure/user'
+import PageLayout from '@/layouts/ContentLayout.astro'
+import Comment from '@/components/comment/Comment.astro'
+import PageInfo from '@/components/comment/PageInfo.astro'
+import JsonLd from '@/components/JsonLd.astro'
+import TableOfContents from '@/components/navigation/TableOfContents.astro'
+import { integ } from '@/site-config'
+
+export const prerender = true
+
+export async function getStaticPaths() {
+  const entries = await getCollection('thoughts')
+  return entries
+    .filter((entry) =>
+      detailAvailable(entry.data.draft, import.meta.env.DRAFT_PREVIEW, import.meta.env.DEV)
+    )
+    .map((entry) => ({ params: { id: entry.id }, props: { entry } }))
+}
+
+type Props = {
+  entry: CollectionEntry<'thoughts'>
+}
+
+const { entry } = Astro.props
+const { Content, headings } = await render(entry)
+const { title, description, date, updatedDate, tags, heroImage, source, sourceLabel } = entry.data
+
+const dateModified = contentLastModified(entry.filePath, date, updatedDate)
+const tocHeadings = headings.filter((heading) => heading.depth <= 3)
+const formatDate = (value: Date) =>
+  value.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })
+
+const meta = {
+  title,
+  description: description || title,
+  noindex: entry.data.draft,
+  articleDate: date.toISOString(),
+  articleModified: dateModified,
+  ...(heroImage ? { ogImage: heroImage.src.src } : {})
+}
+
+const origin = Astro.site!.origin
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  '@id': `${pageUrl}#article`,
+  mainEntityOfPage: pageUrl,
+  headline: title,
+  ...(description ? { description } : {}),
+  inLanguage: 'zh-CN',
+  datePublished: date.toISOString(),
+  dateModified,
+  ...(tags.length ? { keywords: tags } : {}),
+  ...(source ? { isBasedOn: source } : {}),
+  author: { '@id': `${origin}/#person` },
+  publisher: { '@id': `${origin}/#person` },
+  isPartOf: { '@id': `${origin}/#website` }
+}
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首页', item: `${origin}/` },
+    { '@type': 'ListItem', position: 2, name: 'Thoughts', item: `${origin}/thoughts` },
+    { '@type': 'ListItem', position: 3, name: title }
+  ]
+}
+---
+
+<PageLayout {meta} back='/thoughts'>
+  <JsonLd schema={[articleLd, breadcrumbLd]} />
+  {!!tocHeadings.length && <TableOfContents headings={tocHeadings} slot='sidebar' />}
+
+  <div slot='header'>
+    {
+      heroImage && (
+        <Image
+          src={heroImage.src}
+          alt={heroImage.alt ?? ''}
+          class='mb-6 aspect-[16/9] w-full rounded-2xl object-cover'
+          loading='eager'
+          fetchpriority='high'
+        />
+      )
+    }
+
+    {
+      tags.length > 0 && (
+        <div class='mb-3 flex flex-wrap gap-1.5 text-xs text-muted-foreground'>
+          {tags.map((tag) => (
+            <span class='rounded-md bg-muted px-2 py-0.5'>{tag}</span>
+          ))}
+        </div>
+      )
+    }
+
+    <h1 class='mb-4 text-3xl font-bold leading-tight sm:text-4xl'>{title}</h1>
+
+    {description && <p class='text-lg text-muted-foreground'>{description}</p>}
+
+    <div class='mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground'>
+      <span class='flex items-center gap-2'>
+        <Icon name='calendar' />
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      </span>
+      {updatedDate && <span>更新于 {formatDate(updatedDate)}</span>}
+      {
+        source && (
+          <a
+            href={source}
+            target='_blank'
+            rel='noopener noreferrer'
+            class='underline-offset-4 hover:text-foreground hover:underline'
+          >
+            首发于 {sourceLabel ?? new URL(source).hostname} ↗
+          </a>
+        )
+      }
+    </div>
+
+    <PageInfo class='mt-2 italic' path={`/thoughts/${entry.id}`} />
+  </div>
+
+  <Content />
+
+  <Fragment slot='bottom'>
+    <div class='flex justify-end border-t border-border pt-6'>
+      <Button title='Back' href='/thoughts' style='back' />
+    </div>
+    <Comment class='mt-6' />
+  </Fragment>
+</PageLayout>
+
+{integ.mediumZoom.enable && <MediumZoom />}

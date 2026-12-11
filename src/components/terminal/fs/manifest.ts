@@ -16,7 +16,7 @@ import type { DirNode, FsNode } from './types'
 export type FsCollectionEntry = {
   id: string
   routeId: string
-  kind: 'blog' | 'blog_en' | 'notes' | 'notes_en' | 'curated' | 'talks'
+  kind: 'blog' | 'blog_en' | 'notes' | 'notes_en' | 'thoughts' | 'talks'
   data: {
     title: string
     description?: string
@@ -35,7 +35,8 @@ export type BuildArgs = {
   /** notes collection — surfaced as `/notes` in the FS. */
   notes: FsCollectionEntry[]
   notesEn: FsCollectionEntry[]
-  curated: FsCollectionEntry[]
+  /** thoughts collection — non-technical essays, surfaced as `/thoughts`. */
+  thoughts: FsCollectionEntry[]
   talks: FsCollectionEntry[]
 }
 
@@ -43,7 +44,14 @@ export type BuildArgs = {
  * Build the pseudo-FS root from collection data. Pure function: same input
  * always yields the same tree. Called once per page render in BaseLayout.
  */
-export function buildManifest({ blog, blogEn, notes, notesEn, curated, talks }: BuildArgs): FsNode {
+export function buildManifest({
+  blog,
+  blogEn,
+  notes,
+  notesEn,
+  thoughts,
+  talks
+}: BuildArgs): FsNode {
   return {
     type: 'dir',
     name: '',
@@ -54,9 +62,9 @@ export function buildManifest({ blog, blogEn, notes, notesEn, curated, talks }: 
       { type: 'file', name: 'now', description: 'currently working on', content: NOW_TEXT },
       buildPostsDir('blog', 'recent blog posts', blog, '/blog'),
       buildPostsDir('notes', 'short-form notes', notes, '/notes'),
+      buildPostsDir('thoughts', 'non-technical essays and reflections', thoughts, '/thoughts'),
       buildPostsDir('blog_en', 'English blog mirrors', blogEn, '/en/blog'),
       buildPostsDir('notes_en', 'English short-form note mirrors', notesEn, '/en/notes'),
-      buildPostsDir('curated', 'curated external readings and digests', curated, '/curated'),
       buildPostsDir('talks', 'weekly sharing sessions', talks, '/talks'),
       buildContactDir(),
       buildEtcDir(),
@@ -184,7 +192,6 @@ function buildPostDir(p: FsCollectionEntry, hrefRoot: string): DirNode {
 }
 
 function hrefFor(p: FsCollectionEntry, hrefRoot: string): string {
-  if (p.kind === 'curated') return `${hrefRoot}#${encodeURIComponent(p.routeId)}`
   if (p.kind === 'talks') return `${hrefRoot}#${encodeURIComponent(p.routeId)}`
   return `${hrefRoot}/${encodeURI(p.routeId)}`
 }

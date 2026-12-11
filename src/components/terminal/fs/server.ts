@@ -14,7 +14,7 @@ export async function buildSiteFs(): Promise<FsNode> {
   const blogEnRaw = (await getCollection('blogEn')) as unknown as RawEntry[]
   const notesRaw = await getCollection('notes').catch(() => [] as unknown as RawEntry[])
   const notesEnRaw = await getCollection('notesEn').catch(() => [] as unknown as RawEntry[])
-  const curatedRaw = await getCollection('curated').catch(() => [] as unknown as RawEntry[])
+  const thoughtsRaw = await getCollection('thoughts').catch(() => [] as unknown as RawEntry[])
   const talksRaw = await getCollection('talks').catch(() => [] as unknown as RawEntry[])
 
   const blog = sortByDate(blogRaw).filter(isPublished).map(toEntry('blog'))
@@ -25,14 +25,14 @@ export async function buildSiteFs(): Promise<FsNode> {
   const notesEn = sortByDate(notesEnRaw as RawEntry[])
     .filter(isPublished)
     .map(toEntry('notes_en'))
-  const curated = sortByDate(curatedRaw as RawEntry[])
+  const thoughts = sortByDate(thoughtsRaw as RawEntry[])
     .filter(isPublished)
-    .map(toEntry('curated'))
+    .map(toEntry('thoughts'))
   const talks = sortByDate(talksRaw as RawEntry[])
     .filter(isPublished)
     .map(toEntry('talks'))
 
-  return buildManifest({ blog, blogEn, notes, notesEn, curated, talks })
+  return buildManifest({ blog, blogEn, notes, notesEn, thoughts, talks })
 }
 
 type RawEntry = {
@@ -101,9 +101,7 @@ function pickExtraMeta(fm: Record<string, unknown>): Record<string, unknown> {
     'type',
     'status',
     'source',
-    'sourceTitle',
-    'sourceAuthor',
-    'difficulty',
+    'sourceLabel',
     'episode',
     'subtitle',
     'topics',

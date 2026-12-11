@@ -27,11 +27,19 @@ export type RssNote = {
   }
 }
 
-export type RssEntry<P extends RssPost = RssPost, N extends RssNote = RssNote> =
+export type RssEntry<
+  P extends RssPost = RssPost,
+  N extends RssNote = RssNote,
+  T extends RssNote = N
+> =
   | { kind: 'post'; entry: P }
   | { kind: 'note'; entry: N }
+  /** Thoughts share the note frontmatter shape (`date`, optional `source`). */
+  | { kind: 'thought'; entry: T }
 
-type Tagged<P extends RssPost, N extends RssNote> = RssEntry<P, N> & { sortDate: number }
+type Tagged<P extends RssPost, N extends RssNote, T extends RssNote> = RssEntry<P, N, T> & {
+  sortDate: number
+}
 
 /** Feed order follows the frontmatter date shown as `pubDate`, newest first. */
 function sortDate(entry: RssPost | RssNote) {
@@ -39,18 +47,22 @@ function sortDate(entry: RssPost | RssNote) {
   return new Date(entry.data.date).valueOf()
 }
 
-export function mergeRssEntries<P extends RssPost, N extends RssNote>(
+export function mergeRssEntries<P extends RssPost, N extends RssNote, T extends RssNote = N>(
   posts: readonly P[],
   notes: readonly N[],
-  prod: boolean
-): RssEntry<P, N>[] {
-  const tagged: Tagged<P, N>[] = [
+  prod: boolean,
+  thoughts: readonly T[] = []
+): RssEntry<P, N, T>[] {
+  const tagged: Tagged<P, N, T>[] = [
     ...posts
       .filter((entry) => includeInRss(entry.data.draft, prod))
       .map((entry) => ({ kind: 'post' as const, entry, sortDate: sortDate(entry) })),
     ...notes
       .filter((entry) => includeInRss(entry.data.draft, prod))
-      .map((entry) => ({ kind: 'note' as const, entry, sortDate: sortDate(entry) }))
+      .map((entry) => ({ kind: 'note' as const, entry, sortDate: sortDate(entry) })),
+    ...thoughts
+      .filter((entry) => includeInRss(entry.data.draft, prod))
+      .map((entry) => ({ kind: 'thought' as const, entry, sortDate: sortDate(entry) }))
   ]
   tagged.sort((a, b) => b.sortDate - a.sortDate)
   return tagged
@@ -63,14 +75,17 @@ export type RssItemFields = {
   link: string
 }
 
-/** Title, description, and date come from frontmatter. Note links are always `/notes/<id>`. */
+/**
+ * Title, description, and date come from frontmatter. Note links are always
+ * `/notes/<id>`, thought links `/thoughts/<id>` — never the external `source`.
+ */
 export function rssItemFields(item: RssEntry): RssItemFields {
-  if (item.kind === 'note') {
+  if (item.kind === 'note' || item.kind === 'thought') {
     const { title, description, date } = item.entry.data
     return {
       title,
       pubDate: date,
-      link: `/notes/${item.entry.id}`,
+      link: `/${item.kind === 'note' ? 'notes' : 'thoughts'}/${item.entry.id}`,
       ...(description ? { description } : {})
     }
   }

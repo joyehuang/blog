@@ -93,3 +93,16 @@ describe('RSS notes', () => {
     expect(JSON.stringify(fields[1])).not.toContain('example.com')
   })
 })
+
+describe('RSS thoughts', () => {
+  test('thoughts link to /thoughts/<id>, not their external source, and sort by date', () => {
+    const essay = note('20261211-essay', '2026-12-11T00:00:00.000Z', {
+      source: 'https://x.com/example/status/1'
+    })
+    const entries = mergeRssEntries([post('older', '2026-09-01T00:00:00.000Z')], [uiTaste], true, [
+      essay
+    ])
+    expect(entries.map((item) => item.kind)).toEqual(['thought', 'note', 'post'])
+    expect(rssItemFields(entries[0]).link).toBe('/thoughts/20261211-essay')
+  })
+})
