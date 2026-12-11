@@ -3,9 +3,11 @@ export const prerender = true
 import PageLayout from '@/layouts/CommonPage.astro'
 import ContactQR from '@/components/contact/ContactQR.astro'
 import qqGroup from '@/assets/qq-group-contact.jpg'
+import wechat from '@/assets/wechat-contact.jpg'
 
 const headings = [
   { depth: 2, slug: 'how-to-reach', text: 'How to reach me' },
+  { depth: 2, slug: 'paid-consulting', text: 'Paid consulting' },
   { depth: 2, slug: 'before-you-add', text: 'Before you add me' }
 ]
 ---
@@ -17,10 +19,7 @@ const headings = [
   </p>
 
   <h2 id='how-to-reach'>How to reach me</h2>
-  <p>
-    <strong>📢 Notice: as of September 3, 2026, all paid services (paid consulting / mock interviews / résumé coaching) have been discontinued and new bookings are no longer accepted. Thank you for all the support.</strong>
-  </p>
-  <p>Hover over a card to reveal the QR code. For everyday discussion, join the fan QQ group — there's a weekly online talk too.</p>
+  <p>Hover over a card to reveal the QR code. For everyday discussion, join the fan QQ group — there's a weekly online talk too. WeChat is for paid consulting; add a note when you reach out.</p>
   <ContactQR
     class='my-6'
     items={[
@@ -30,6 +29,13 @@ const headings = [
         image: qqGroup,
         methodName: 'qq_group',
         note: 'Group number 831907794 · Verification: title of my latest blog post.'
+      },
+      {
+        name: 'Paid consulting · WeChat',
+        hint: 'Hover to reveal QR',
+        image: wechat,
+        methodName: 'wechat',
+        note: 'Paid consulting only · note "paid consulting" and what you want to discuss'
       }
     ]}
   />
@@ -41,6 +47,18 @@ const headings = [
     is part of how everyone learns here. When asking, include context, the error, and what you've tried.
     Full rules are in the group announcement.
   </p>
+
+  <h2 id='paid-consulting'>Paid consulting</h2>
+  <p>
+    There is just one offering now: <strong>1-on-1 paid consulting, charged by the hour</strong>. No tiers, no packages — bring a concrete question and we work through it together.
+  </p>
+  <ul>
+    <li><strong>Billed by the hour, one hour minimum</strong>, then pro-rated by actual time — 1.5 hours is billed as 1.5 hours.</li>
+    <li>Delivered by me personally, online and 1-on-1; audio or video recording on request.</li>
+    <li>
+      <strong>How to book</strong>: add me via the "Paid consulting · WeChat" card above, with the note "paid consulting" and a line about what you want to discuss. The exact rate and time are confirmed over WeChat.
+    </li>
+  </ul>
 
   <h2 id='before-you-add'>Before you add me</h2>
   <ul>

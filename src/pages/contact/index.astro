@@ -3,9 +3,11 @@ export const prerender = true
 import PageLayout from '@/layouts/CommonPage.astro'
 import ContactQR from '@/components/contact/ContactQR.astro'
 import qqGroup from '@/assets/qq-group-contact.jpg'
+import wechat from '@/assets/wechat-contact.jpg'
 
 const headings = [
   { depth: 2, slug: 'how-to-reach', text: 'How to reach me' },
+  { depth: 2, slug: 'paid-consulting', text: 'Paid consulting' },
   { depth: 2, slug: 'before-you-add', text: 'Before you add me' }
 ]
 ---
@@ -18,10 +20,7 @@ const headings = [
 
   <h2 id='how-to-reach'>如何联系我</h2>
   <p>
-    <strong>📢 公告：自 2026 年 9 月 3 日起，所有付费咨询服务（付费咨询 / 模拟面试 / 简历辅导）全面下架，不再接受新的预约。感谢大家一直以来的支持。</strong>
-  </p>
-  <p>
-    把鼠标移到卡片上即可看到二维码。日常交流请走粉丝群，每周还有线上分享会。
+    把鼠标移到卡片上即可看到二维码。日常交流请走粉丝群，每周还有线上分享会；微信留给付费咨询，加的时候请备注来意。
   </p>
   <ContactQR
     class='my-6'
@@ -32,6 +31,13 @@ const headings = [
         image: qqGroup,
         methodName: 'qq_group',
         note: '群号 831907794 · 入群答题：博客最新一篇文章的标题'
+      },
+      {
+        name: '付费咨询 · 微信',
+        hint: '悬停显示二维码',
+        image: wechat,
+        methodName: 'wechat',
+        note: '仅限付费咨询 · 备注「付费咨询」和你想聊的问题'
       }
     ]}
   />
@@ -46,6 +52,18 @@ const headings = [
     上面的 QQ 群每周会办一次线上交流会，轮流分享技术、求职和 AI 行业的东西。
     每期聊到的内容和幻灯片，都整理在 <a href='/talks'>分享会</a> 页面里公开沉淀；想参与就扫上面的码进群。
   </p>
+
+  <h2 id='paid-consulting'>付费咨询</h2>
+  <p>
+    现在只提供一种服务：<strong>1v1 付费咨询，按小时收费</strong>。不分档位、不打包，你带着具体问题来，我们就围绕它聊。
+  </p>
+  <ul>
+    <li><strong>按小时计费，1 小时起</strong>，之后按实际时长线性计算——1.5 小时就是 1.5 小时。</li>
+    <li>由我本人线上 1v1 进行，不外包；可以按你的需要录音 / 录像。</li>
+    <li>
+      <strong>预约方式</strong>：扫上面的「付费咨询 · 微信」卡片加我，备注「付费咨询」并简单写下你想聊的问题。具体单价和时间在微信里确认。
+    </li>
+  </ul>
 
   <h2 id='before-you-add'>加之前请看一下</h2>
   <ul>
