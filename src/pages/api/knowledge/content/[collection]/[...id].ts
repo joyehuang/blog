@@ -9,7 +9,7 @@ const COLLECTIONS = {
   blog_en: 'blogEn',
   notes: 'notes',
   notes_en: 'notesEn',
-  curated: 'curated',
+  thoughts: 'thoughts',
   talks: 'talks'
 } as const
 
@@ -118,7 +118,7 @@ function canonicalUrl(collection: PublicCollection, entry: KnowledgeEntry): stri
   if (collection === 'blog_en') return `https://joyehuang.me/en/blog/${encoded}`
   if (collection === 'notes') return `https://joyehuang.me/notes/${encoded}`
   if (collection === 'notes_en') return `https://joyehuang.me/en/notes/${encoded}`
-  if (collection === 'curated') return `https://joyehuang.me/curated#${encodeURIComponent(routeId)}`
+  if (collection === 'thoughts') return `https://joyehuang.me/thoughts/${encoded}`
   return `https://joyehuang.me/talks#${encodeURIComponent(routeId)}`
 }
 

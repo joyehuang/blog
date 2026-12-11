@@ -49,6 +49,7 @@ export const theme: ThemeUserConfig = {
     menu: [
       { title: 'Blog', link: '/blog' },
       { title: 'Notes', link: '/notes' },
+      { title: 'Thoughts', link: '/thoughts' },
       { title: 'Lab', link: '/lab' },
       { title: 'Talks', link: '/talks' },
       { title: 'Projects', link: '/projects' },

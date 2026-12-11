@@ -13,7 +13,7 @@ export interface JiajiaAnswerItem {
 
 const JIAJIA_ORIGIN = 'https://jiajia.fun'
 
-/** Curated real answers from jiajia.fun with exact /a/<id>-<slug> permalinks. */
+/** Hand-picked real answers from jiajia.fun with exact /a/<id>-<slug> permalinks. */
 export const FALLBACK_JIAJIA_ANSWERS: JiajiaAnswerItem[] = [
   {
     id: '3f1234d6-48cc-488b-b49d-9aec22950181',
@@ -187,7 +187,7 @@ async function loadCatalog(): Promise<JiajiaAnswerItem[]> {
       return items
     }
   } catch {
-    // fall back to curated list
+    // fall back to the bundled answer list
   }
 
   return FALLBACK_JIAJIA_ANSWERS

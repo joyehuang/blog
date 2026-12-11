@@ -86,30 +86,29 @@ const notesEn = defineCollection({
   schema: notesSchema
 })
 
-const curated = defineCollection({
-  loader: glob({ base: './src/content/curated', pattern: '**/*.{md,mdx}' }),
+// Thoughts: non-technical essays (随笔) — career, industry, reflections.
+// Chinese-only for now: no English mirror collection, so `/thoughts` is
+// excluded from `hasEnAlternate` and hidden from the /en header.
+const thoughts = defineCollection({
+  loader: glob({ base: './src/content/thoughts', pattern: ['**/*.{md,mdx}', '!**/*.en.{md,mdx}'] }),
   schema: ({ image }) =>
     z.object({
+      // Required
       title: z.string(),
-      description: z.string().max(200),
       date: z.coerce.date(),
+      // Optional
+      description: z.string().max(200).optional(),
       updatedDate: z.coerce.date().optional(),
-      source: z.string().url(), // link to the original paper/blog/article/repo
-      sourceTitle: z.string().optional(), // original title
-      sourceAuthor: z.string().optional(), // author / organization
-      why: z.string().max(180).optional(),
       tags: z.array(z.string()).default([]).transform(removeDupsAndLowerCase),
-      type: z.enum(['paper', 'blog', 'article', 'report', 'repo']).default('blog'),
-      status: z.enum(['curated', 'digested']).default('curated'),
-      difficulty: z.enum(['intro', 'intermediate', 'deep']).optional(),
-      relatedBlog: z.array(z.string()).optional(),
-      relatedNote: z.array(z.string()).optional(),
       heroImage: z
         .object({
           src: image(),
           alt: z.string().optional()
         })
         .optional(),
+      // Where the piece first appeared (e.g. an X Article), shown as a byline.
+      source: z.string().url().optional(),
+      sourceLabel: z.string().optional(),
       draft: z.boolean().default(false)
     })
 })
@@ -187,4 +186,4 @@ const lab = defineCollection({
     })
 })
 
-export const collections = { blog, blogEn, notes, notesEn, curated, talks, lab }
+export const collections = { blog, blogEn, notes, notesEn, thoughts, talks, lab }

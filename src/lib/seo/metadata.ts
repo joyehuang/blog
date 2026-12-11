@@ -30,12 +30,6 @@ const sections: Record<string, [string, string, string, string]> = {
     'Links',
     'Discover friends and independent blogs in Joye’s blogroll, with links to personal websites, technical writing, and everyday stories.'
   ],
-  '/curated': [
-    '精选阅读',
-    '筛选值得阅读的技术博客、论文、报告和开源项目，附来源链接与推荐理由。',
-    'Curated',
-    'Selected technical blogs, papers, reports, and repositories, with source links and notes on why they are worth reading.'
-  ],
   '/tags': [
     '博客标签',
     '按主题浏览博客文章，从标签进入相关技术实践、原理解析与学习记录。',
@@ -76,15 +70,15 @@ export function sectionMetadata(pathname: string) {
 }
 
 export function listingMetadata(
-  kind: 'blog' | 'notes' | 'lab',
+  kind: 'blog' | 'notes' | 'thoughts' | 'lab',
   en: boolean,
   page: number,
   titles: string[],
   tag?: string | number
 ) {
   const name = en
-    ? { blog: 'Blog', notes: 'Notes', lab: 'Lab' }[kind]
-    : { blog: '博客', notes: '笔记', lab: '实验室' }[kind]
+    ? { blog: 'Blog', notes: 'Notes', thoughts: 'Thoughts', lab: 'Lab' }[kind]
+    : { blog: '博客', notes: '笔记', thoughts: '随笔', lab: '实验室' }[kind]
   const subject = tag ? (en ? `${name} tagged “${tag}”` : `${name} · ${tag} 标签`) : name
   const suffix = en ? `Page ${page}` : `第 ${page} 页`
   const examples = titles.slice(0, 3).join(en ? '; ' : '；')

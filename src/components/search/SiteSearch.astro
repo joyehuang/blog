@@ -19,7 +19,7 @@
 
 <script>
   type LocalSearchResult = {
-    collection: 'blog' | 'notes'
+    collection: 'blog' | 'notes' | 'thoughts'
     title: string
     description?: string
     url: string
@@ -96,7 +96,7 @@
 
     const meta = document.createElement('div')
     meta.className = 'local-search-meta'
-    meta.textContent = [item.collection === 'blog' ? 'Blog' : 'Notes', item.date]
+    meta.textContent = [{ blog: 'Blog', notes: 'Notes', thoughts: 'Thoughts' }[item.collection], item.date]
       .filter(Boolean)
       .join(' · ')
 

@@ -8,7 +8,7 @@
 
 - Blog：正式文章，支持中英文镜像。
 - Notes：短笔记、研究卡片、未成稿材料和面试题沉淀。
-- Curated：外部文章、论文、项目的精选与消化。
+- Thoughts：非技术随笔，职场、行业观察与复盘（仅中文）。
 - Talks：公开分享、幻灯片和活动记录。
 - Projects / Links / About / Contact：个人主页常见页面。
 - 中英文路由、RSS、站内搜索、评论、访问统计、OG 图片和 agent 读取接口。
@@ -64,10 +64,10 @@ bun run build
 - `public/links.json`: 友链数据。
 - `src/content/blog`: 正式文章。
 - `src/content/notes`: notes、研究卡片和未成稿材料。
-- `src/content/curated`: 精选外部资料。
+- `src/content/thoughts`: 非技术随笔（每篇一个文件夹，图片同目录存放）。
 - `src/content/talks` 和 `public/talks`: 公开分享、幻灯片或活动记录。
 
-如果你不需要某些页面，例如 talks、curated、links 或 notes，可以删除对应页面、内容集合和导航项。
+如果你不需要某些页面，例如 talks、thoughts、links 或 notes，可以删除对应页面、内容集合和导航项。
 
 ## 内容约定
 
@@ -144,8 +144,6 @@ Notes 的 `status` 可选：
 - `comment/PageInfo.astro`: 页面浏览量/评论元信息。
 - `comment/ViewCounter.astro`: 浏览量计数。
 - `contact/ContactQR.astro`: 联系页二维码卡片。
-- `curated/CuratedItem.astro`: Curated 单条资料卡。
-- `curated/CuratedLibrary.astro`: Curated 列表、筛选和布局。
 - `home/LinkCard.astro`: 首页外链卡片。
 - `home/ProjectCard.astro`: 首页项目卡片。
 - `home/Section.astro`: 首页通用 section 容器。

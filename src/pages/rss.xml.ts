@@ -20,7 +20,7 @@ export const prerender = true
 
 // Get dynamic import of images as a map collection
 const imagesGlob = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/content/blog/**/*.{jpeg,jpg,png,gif}' // add more image formats if needed
+  '/src/content/{blog,thoughts}/**/*.{jpeg,jpg,png,gif}' // add more image formats if needed
 )
 
 function remarkDropMdxImports() {
@@ -34,7 +34,7 @@ function remarkDropMdxImports() {
 }
 
 const renderContent = async (
-  post: CollectionEntry<'blog' | 'notes'>,
+  post: CollectionEntry<'blog' | 'notes' | 'thoughts'>,
   site: URL,
   options: { mdx?: boolean; dropImports?: boolean } = {}
 ) => {
@@ -89,7 +89,8 @@ const renderContent = async (
 const GET = async (context: AstroGlobal) => {
   const posts = (await getBlogCollection()) as CollectionEntry<'blog'>[]
   const notes = await getCollection('notes')
-  const entries = mergeRssEntries(posts, notes, import.meta.env.PROD)
+  const thoughts = await getCollection('thoughts')
+  const entries = mergeRssEntries(posts, notes, import.meta.env.PROD, thoughts)
   const siteUrl = context.site ?? new URL(import.meta.env.SITE)
 
   return rss({
@@ -105,8 +106,8 @@ const GET = async (context: AstroGlobal) => {
     items: await Promise.all(
       entries.map(async (item) => {
         const fields = rssItemFields(item)
-        if (item.kind === 'note') {
-          // Do not spread note frontmatter: `source` is an external URL, not the item link.
+        if (item.kind === 'note' || item.kind === 'thought') {
+          // Do not spread note/thought frontmatter: `source` is an external URL, not the item link.
           return {
             ...fields,
             content: await renderContent(item.entry, siteUrl, {

@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content'
 export const prerender = false
 
 type SearchDoc = {
-  collection: 'blog' | 'notes'
+  collection: 'blog' | 'notes' | 'thoughts'
   title: string
   description?: string
   url: string
@@ -82,9 +82,10 @@ async function buildSearchDocs(lang: 'zh' | 'en'): Promise<SearchDoc[]> {
     return [...blogDocs, ...noteDocs]
   }
 
-  const [blogPosts, notesEntries] = await Promise.all([
+  const [blogPosts, notesEntries, thoughtsEntries] = await Promise.all([
     getCollection('blog', ({ data }) => !data.draft),
-    getCollection('notes', ({ data }) => !data.draft)
+    getCollection('notes', ({ data }) => !data.draft),
+    getCollection('thoughts', ({ data }) => !data.draft)
   ])
 
   const blogDocs = blogPosts.map<SearchDoc>((entry) => ({
@@ -107,7 +108,17 @@ async function buildSearchDocs(lang: 'zh' | 'en'): Promise<SearchDoc[]> {
     body: normalizeBody((entry as { body?: string }).body ?? '')
   }))
 
-  return [...blogDocs, ...noteDocs]
+  const thoughtDocs = thoughtsEntries.map<SearchDoc>((entry) => ({
+    collection: 'thoughts',
+    title: entry.data.title,
+    description: entry.data.description,
+    url: `/thoughts/${encodeURI(entry.id)}`,
+    date: formatDate(entry.data.date),
+    tags: entry.data.tags,
+    body: normalizeBody((entry as { body?: string }).body ?? '')
+  }))
+
+  return [...blogDocs, ...noteDocs, ...thoughtDocs]
 }
 
 function scoreDoc(doc: SearchDoc, query: string): SearchResult | null {

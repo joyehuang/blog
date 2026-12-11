@@ -11,7 +11,7 @@ export const ui = {
   zh: {
     'nav.blog': 'Blog',
     'nav.notes': 'Notes',
-    'nav.curated': 'Curated',
+    'nav.thoughts': 'Thoughts',
     'nav.projects': 'Projects',
     'nav.links': 'Links',
     'nav.about': 'About',
@@ -26,7 +26,7 @@ export const ui = {
   en: {
     'nav.blog': 'Blog',
     'nav.notes': 'Notes',
-    'nav.curated': 'Curated',
+    'nav.thoughts': 'Thoughts',
     'nav.projects': 'Projects',
     'nav.links': 'Links',
     'nav.about': 'About',
@@ -84,9 +84,7 @@ export function localizedPath(path: string, lang: Lang): string {
  */
 export function hasEnAlternate(barePath: string): boolean {
   if (barePath === '/') return true
-  if (
-    ['/about', '/projects', '/links', '/contact', '/search', '/curated', '/tags'].includes(barePath)
-  )
+  if (['/about', '/projects', '/links', '/contact', '/search', '/tags'].includes(barePath))
     return true
   // blog & notes: only the paginated list is mirrored under /en, not detail pages
   if (/^\/blog(\/\d+)?$/.test(barePath)) return true
