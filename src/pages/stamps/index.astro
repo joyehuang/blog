@@ -1,0 +1,23 @@
+---
+import { Button } from 'astro-pure/user'
+import PageLayout from '@/layouts/BaseLayout.astro'
+import Stamps from '@/components/stamps/Stamps.astro'
+
+export const prerender = true
+
+const description =
+  '每月一枚邮票，访客就是画里的东西：三月的雨伞、七月的阳伞、九月的天灯。朋友在哪个月来，邮戳就盖在哪一枚上。'
+---
+
+<PageLayout meta={{ title: 'Stamps', description }}>
+  <Button title='Back' href='/' style='back' />
+  <main class='mt-6'>
+    <div id='content-header' class='animate'>
+      <h1 class='text-2xl font-medium sm:mb-2 sm:text-3xl'>二月的雪地空荡荡，七月的沙滩挤满了人</h1>
+      <p class='mb-5 mt-2 text-muted-foreground'>
+        每月一枚邮票，访客就是画里的东西，按到访的日子从左排到右。朋友在哪个月来，邮戳就盖在哪一枚上。
+      </p>
+    </div>
+    <Stamps />
+  </main>
+</PageLayout>

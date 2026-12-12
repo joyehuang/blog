@@ -25,6 +25,9 @@ const copyAllScript = `navigator.clipboard.writeText(${JSON.stringify(allApplyTe
   <h2 id='friend-links'>Friend Links</h2>
   <p>朋友是天上的星，你在中央——每条线是一段连接。把鼠标移到星上看 ta 是谁。</p>
   <FriendConstellation list={friends[0]} />
+  <p>
+    每位朋友还有一枚自己的邮戳，盖在<a href='/stamps'>每月的邮票</a>上，点开就是 ta 的分享卡。
+  </p>
   <Collapse title='Links with Bad Status'>
     <FriendList list={friends[1]} />
   </Collapse>
