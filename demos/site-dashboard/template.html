@@ -1,18 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>网站可视化三方案</title>
-<meta name="claude:search" content="Three interactive prototypes of a personal site's dashboard: a flippable passport, a full sheet of postage stamps, and a Chinese personal-history form. Real traffic is drawn as entry stamps, punched holes, engraved hills and bars; friend links become visas, postmarks and name seals. Viewers can stamp in a new friend and make a share card.">
+<html lang="zh-CN"><head><meta charset="utf-8"><title>站点护照与邮票</title>
+<meta name="claude:search" content="Interactive prototype of a personal site's dashboard in two views: a sky-blue passport that flips open, and a 2026 sheet of twelve illustrated postage stamps. Daily traffic becomes lit punch holes and engraved hills; each friend link is a unique visa stamp or coloured postmark pressed on by an animated rubber stamper. Opening a friend shows a share card that can be saved as an image.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612+Mono&family=Barlow+Condensed:wght@500;600;700&family=Long+Cang&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
 <style>/*CSS*/</style></head><body data-v="passport">
-<header id="bar"><b>Joye Blog</b><div id="tabs" role="tablist" aria-label="方案"><button role="tab" data-v="passport">护照</button><button role="tab" data-v="stamps">整版邮票</button><button role="tab" data-v="dossier">履历表</button></div></header>
-<main>
-<section class="view" id="v-passport"><div class="lead"><h1>94 个国家和地区，在这本护照上盖过章</h1><p>访客盖入境章，流量打成孔，朋友贴签证。翻页看，点章看人。</p></div>
-<div id="book"><div class="pg" id="L"></div><div class="pg" id="R"></div><div id="leaf"><div></div><div class="b"></div></div></div><div class="ctl" id="pages"></div></section>
-<section class="view" id="v-stamps"><div class="lead"><h1>二月还是平原，七月成了山</h1><p>每个月的流量刻成一枚邮票，朋友的邮戳盖在他们到来的那个月。</p></div><div id="sheet"></div></section>
-<section class="view" id="v-dossier"><div class="lead"><h1>这个网站的履历，有 26 位证明人</h1><p>左边写它做过什么，右边由当时来的朋友盖私章作证。</p></div><div id="desk"><div class="bag"><b>档案袋</b><i></i></div><div class="form" id="form"></div></div></section>
+<header class="wrap" id="bar"><b>Joye Blog</b><div id="tabs" role="tablist" aria-label="视图"><button role="tab" data-v="passport">护照</button><button role="tab" data-v="stamps">邮票</button></div></header>
+<main class="wrap">
+<section class="view" id="v-passport"><h1>94 个国家和地区，在这本护照上盖过章</h1><p class="sub">从 2025 年 7 月 4 日第一次提交到今天。访客是入境章，每天是一个孔，朋友是签证。</p>
+<div id="book"><dl id="nums"></dl><div class="pg" id="L"></div><div class="pg" id="R"></div><div id="leaf"><div></div><div class="b"></div></div></div><div class="ctl" id="pages"></div><p id="hint"></p></section>
+<section class="view" id="v-stamps"><h1>二月还是平原，七月成了山</h1><p class="sub">每个月印一枚邮票。朋友在哪个月来，邮戳就盖在哪一枚上。</p><div id="sheet"></div></section>
+<form id="try"><h2>新朋友来了会怎样</h2><p>填一个试试，盖完章会生成 Ta 的分享卡。示例数据，只在这一页生效。</p><label for="tn">名字<input id="tn" maxlength="16" value="阿树" autocomplete="off"></label><label for="tu">网址<input id="tu" maxlength="40" value="ashu.blog" autocomplete="off"></label><label for="ti">签名<input id="ti" maxlength="40" value="慢慢写，也算数" autocomplete="off"></label><button class="go">盖章</button></form>
 </main>
-<div style="padding:0 max(4vw,16px) 64px"><div class="under" style="margin-top:0"><div class="box who" id="who" aria-live="polite"></div>
-<form class="box try" id="try"><h3 id="tt"></h3><label for="tn">名字<input id="tn" maxlength="16" value="阿树" autocomplete="off"></label><label for="tu">网址<input id="tu" maxlength="40" value="ashu.blog" autocomplete="off"></label><label for="ti">签名<input id="ti" maxlength="40" value="慢慢写，也算数" autocomplete="off"></label><div class="acts"><button class="go" id="doit"></button></div><p>示例数据，只在这一页生效，不会写进友链。</p></form></div></div>
-<dialog id="share" aria-labelledby="ct"><button class="x" aria-label="关闭">×</button><div class="sh"><div id="card"></div><div><h2 id="ct"></h2><p>友链通过后发给对方。竖版适合朋友圈和小红书，横版是链接贴到 X 时的预览图。</p><div class="seg"><button data-tall="1">竖版 3:4</button><button data-tall="0">横版 1.91:1</button></div><p id="cc"></p><div class="acts"><button class="go" id="save">保存图片</button><button class="go" id="copy">复制文案</button></div><p id="msg" role="status"></p></div></div></dialog>
-<div id="tip" aria-hidden="true"></div><div id="defs"></div>
+<dialog id="share" aria-label="分享卡"><button class="x" aria-label="关闭">×</button><div class="sh"><div id="card"></div><div id="side"></div></div></dialog>
+<div id="stamper" aria-hidden="true"></div><div id="tip" aria-hidden="true"></div><div id="defs"></div>
 <script>/*JS*/</script></body></html>

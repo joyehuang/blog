@@ -1,4 +1,4 @@
-// Shared data helpers, the 26 friend motifs, stamps, seals and postmarks. Every mark is drawn from links.json fields.
+// Shared data helpers, the 26 friend motifs, stamps and postmarks. Every mark is drawn from links.json fields.
 const $=(s,r=document)=>r.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`)
 const nf=n=>n.toLocaleString('en-US'),MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC']
 const host=u=>u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')
@@ -6,7 +6,7 @@ const dmy=s=>{const[y,m,d]=s.split('-');return`${d} ${MON[m-1]} ${y}`},dot=s=>s.
 const still=matchMedia('(prefers-reduced-motion:reduce)')
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,jit=(i,a)=>{seed=(i+3)*7919%2147483647;rnd();return(rnd()-.5)*2*a}
 const wid=s=>[...s].reduce((n,c)=>n+(c.charCodeAt(0)>255?1:/[mwMW@]/.test(c)?.82:/[il.\-'| ]/.test(c)?.3:.54),0),fit=(s,w,max)=>Math.min(max,w/wid(s))
-const INK={blue:'#1d4ea8',red:'#c3263b',violet:'#66399c',green:'#14705a',black:'#23262b'}
+const INK={blue:'#1f6fb5',red:'#d63f27',violet:'#7446b8',green:'#11806a',black:'#2d3272'},PALE={blue:'#bfe3ff',red:'#ffc0b0',violet:'#e0ceff',green:'#b5f2dc',black:'#ffffff'}
 const px=(rows,s=4.4)=>rows.map((r,y)=>[...r].map((c,x)=>c=='#'?`<rect x="${(x-r.length/2)*s}" y="${(y-rows.length/2)*s}" width="${s}" height="${s}"/>`:'').join('')).join('')
 const M={
 moon:'<circle cy="-7" r="11"/><path d="M-22 11h44M-14 17h28M-7 23h14"/>',
@@ -35,11 +35,11 @@ dunes:'<path d="M-23 18C-14 18-10 4-4 4S8 18 23 18M-23 8C-18 8-14-2-10-2S-5 2-3 
 dust:'<g class="f">'+Array.from({length:30},(_,i)=>{const a=i*2.4,r=3.9*Math.sqrt(i+.6);return`<circle cx="${(r*Math.cos(a)).toFixed(1)}" cy="${(r*Math.sin(a)).toFixed(1)}" r="${(2.5-i*.05).toFixed(2)}"/>`}).join('')+'</g>',
 drop:'<path d="M0-22C10-7 15-1 15 7A15 15 0 0 1-15 7C-15-1-10-7 0-22ZM-8 8A8 8 0 0 0 0 16"/>',
 sun:'<path d="M-12 8a12 12 0 0 1 24 0M-22 8H22M-14 15H14M-6 22H6M0-11V-20M-13-6-19-12M13-6 19-12"/>'}
-const LOOK=[['moon','blue','三一|白清'],['bear','black','翁|小|雄'],['moss','green','CRA|YON'],['blocks','violet','EVAN|LIN'],['wind','blue','YIN|FENG'],['lime','green','LIME'],['crown','violet','QUEEN'],['ears','red','图大|图耳'],['cv','blue','董|璐|瑶'],['sprout','green','ARDEN'],['scatter','red','YAYA'],['dove','violet','COO|ING'],['term','black','JOSH|UA'],['spark','blue','CXIN'],['glass','red','WEIS|LEY'],['fish','blue','歌|鱼'],['leaf','green','WU|TONG'],['nodes','violet','ZAI|XI'],['cloud','blue','雲|凌'],['dango','red','HZH'],['bug','black','ALEX'],['globe','blue','LLOYD'],['dunes','red','三|段|荒'],['dust','violet','DUSTY'],['drop','green','CLERI|MIA'],['sun','red','YI|YANG']]
-const F=D.friends.map(([n,u,intro,s,note],i)=>({i,n,u,h:host(u),intro,s,note,m:LOOK[i][0],ink:LOOK[i][1],seal:LOOK[i][2].split('|')}))
+const LOOK=[['moon','blue'],['bear','black'],['moss','green'],['blocks','violet'],['wind','blue'],['lime','green'],['crown','violet'],['ears','red'],['cv','blue'],['sprout','green'],['scatter','red'],['dove','violet'],['term','black'],['spark','blue'],['glass','red'],['fish','blue'],['leaf','green'],['nodes','violet'],['cloud','blue'],['dango','red'],['bug','black'],['globe','blue'],['dunes','red'],['dust','violet'],['drop','green'],['sun','red']]
+const F=D.friends.map(([n,u,intro,s,note],i)=>({i,n,u,h:host(u),intro,s,note,m:LOOK[i][0],ink:LOOK[i][1]}))
 F[7].n='大耳朵图图'
 const DAY=Object.fromEntries(D.days.map(d=>[d[0],d])),MS=[];for(let y=2025,m=7;y*12+m<=2026*12+12;m==12?(y++,m=1):m++)MS.push(`${y}-${String(m).padStart(2,'0')}`)
-const motif=(f,s=1)=>f.m?`<g class="mo" transform="scale(${s})">${M[f.m]}</g>`:`<text text-anchor="middle" y="${15*s}" font-size="${42*s}" font-weight="900" font-family="var(--serif)">${esc([...f.n][0])}</text>`
+const motif=(f,s=1)=>f.m?`<g class="mo" transform="scale(${s})">${M[f.m]}</g>`:`<text text-anchor="middle" y="${15*s}" font-size="${42*s}" font-weight="900" font-family="var(--sans)">${esc([...f.n][0])}</text>`
 const ring=(id,r,t,size,bottom)=>`<path id="${id}" fill="none" stroke="none" d="${bottom?`M${-r} 0A${r} ${r} 0 0 0 ${r} 0`:`M${-r} 0A${r} ${r} 0 0 1 ${r} 0`}"/><text font-size="${size}" ls="1"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(t)}</textPath></text>`
 let uid=0
 const tx=(y,s,t,w=600,x=0)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="${w}">${esc(t)}</text>`
@@ -55,13 +55,9 @@ const b=[
 ()=>`<path d="M-56 62V-6A56 56 0 0 1 56-6V62Z"/><path d="M-51 57V-6A51 51 0 0 1 51-6V57Z" stroke-width="1"/><g transform="translate(0 -20)">${motif(f,1.1)}</g>${nm(24,92,17)}${tx(39,13,d)}${tx(52,fit(H,92,10.5),H)}`,
 ()=>`<polygon points="${poly(8,70,.3927)}"/><polygon points="${poly(8,64.500,.3927)}" stroke-width="1"/><g transform="translate(0 -24)">${motif(f,.9)}</g><rect x="-64.700" y="4" width="129.400" height="19" class="f" stroke="none"/><text y="18.500" text-anchor="middle" font-size="14.500" font-weight="700" style="fill:#fff">${d}</text>${nm(38,92,14)}${tx(51,fit(H,72,10),H)}`][k]()
 return`<g class="vs" style="--c:${c}">${b}</g>`}
-// Round postmark, radius 33
-const mark=(f,c='#1d1b16')=>{const id='p'+uid++,H=f.h.toUpperCase();return`<g class="vs" style="--c:${c}"><circle r="33" stroke-width="2"/><circle r="21.500" stroke-width="1.200"/>${ring(id,24.500,H,fit(H,66,8.6))}${ring(id+'b',30.5,'JOYE BLOG',7,1)}${tx(-5,fit(f.n,37,11),f.n,700)}${tx(5.5,10.5,f.s.slice(5).replace('-','.'),700)}${tx(14.5,7.5,f.s.slice(0,4))}</g>`}
-// Name seal, 100 units square
-function seal(f,c='#c0202f'){const R=f.seal,k=f.i%4,solid=k==0||k==3,cjk=R[0].charCodeAt(0)>255,narrow=cjk&&R.length>1&&R[0].length==1,w=narrow?(R.length==2?56:42):90,round=R.length==1&&!cjk
-const body=round?(k%2?`<circle cx="50" cy="50" r="45"/>`:`<ellipse cx="50" cy="50" rx="47" ry="32"/>`):`<rect x="${50-w/2}" y="5" width="${w}" height="90" rx="5"/>`
-const ih=round?40:80,iw=round?74:w-12,rh=ih/R.length,txt=R.map((r,i)=>{const n=[...r].length,cw=iw/n;return[...r].map((ch,j)=>{const sx=cjk?1:Math.min(1.5,cw/(rh*.62));const fs=cjk?Math.min(rh,cw)*1.02:Math.min(rh*1.18,cw/.56);return`<text transform="translate(${50-iw/2+cw*(j+.5)} ${50-ih/2+rh*(i+.5)+fs*(cjk?.36:.35)}) scale(${cjk?1:1} 1)" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" font-family="${cjk?'var(--serif)':'var(--latin)'}">${esc(ch)}</text>`}).join('')}).join('')
-return`<g fill="${solid?c:'none'}" stroke="${c}" stroke-width="${solid?0:4.5}">${body}</g><g fill="${solid?'#fffaf5':c}">${txt}</g>`}
-const same=s=>DAY[s]?`同一天，有 ${nf(DAY[s][1])} 位访客路过`:'那时网站还没开始统计访客'
+// Postmark, radius about 33. Four frames, the friend's own motif in the middle.
+const FR=[()=>'<circle r="33"/><circle r="22" stroke-width="1"/>',()=>'<path d="M-13-33H13L33-13V13L13 33H-13L-33 13V-13Z"/><circle r="22" stroke-width="1"/>',()=>`<path d="${Array.from({length:14},(_,i)=>{const p=k=>`${(31*Math.cos(k/14*6.2832)).toFixed(1)} ${(31*Math.sin(k/14*6.2832)).toFixed(1)}`;return(i?'':'M'+p(0))+`A7.400 7.400 0 0 1 ${p(i+1)}`}).join('')}Z"/><circle r="22" stroke-width="1"/>`,()=>'<circle r="33"/><circle r="30" stroke-width="1"/><circle r="22" stroke-width="1" stroke-dasharray="2.500 2.500"/>']
+const mark=(f,c=INK[f.ink])=>{const id='p'+uid++,H=f.h.toUpperCase();return`<g class="vs" style="--c:${c};stroke-width:2">${FR[f.i%4]()}${ring(id,24.500,H,fit(H,64,7.4))}<g transform="translate(0 -5)" style="stroke-width:2.600">${motif(f,.5)}</g>${tx(16,10,f.s.slice(5).replace('-','.'),700)}</g>`}
+const same=s=>DAY[s]?`同一天，有 ${nf(DAY[s][1])} 位访客路过`:'那时网站还没装统计'
 const DEFS=`<defs><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 3.95" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" result="w"/><feDisplacementMap in="s" in2="w" scale="1.3"/></filter></defs>`
-const SVGCSS=`.vs{fill:none;stroke:var(--c);stroke-width:2.600;stroke-linejoin:round;stroke-linecap:round;font-family:var(--latin)}.vs text{fill:var(--c);stroke:none}.vs .f{fill:var(--c)}.vs .mo{stroke-width:2.200}.ui{font-family:var(--latin)}.zh{font-family:var(--serif)}.sans{font-family:var(--sans)}.ocr{font-family:var(--ocr)}`
+const SVGCSS=`.vs{fill:none;stroke:var(--c);stroke-width:2.600;stroke-linejoin:round;stroke-linecap:round;font-family:var(--latin)}.vs text{fill:var(--c);stroke:none}.vs .f{fill:var(--c)}.vs .mo{stroke-width:2.200}.ui,.zh{font-family:var(--sans)}.ink{fill:#23285c}.dim{fill:#565c86}.sans{font-family:var(--sans)}.ocr{font-family:var(--ocr)}`
