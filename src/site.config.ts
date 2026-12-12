@@ -54,7 +54,6 @@ export const theme: ThemeUserConfig = {
       { title: 'Talks', link: '/talks' },
       { title: 'Projects', link: '/projects' },
       { title: 'Links', link: '/links' },
-      { title: 'Stamps', link: '/stamps' },
       { title: 'About', link: '/about' },
       { title: 'Contact', link: '/contact' }
     ]

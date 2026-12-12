@@ -1,10 +1,13 @@
 ---
 import { getCollection } from 'astro:content'
 import stats from '@/data/site-stats.json'
-import { FRIENDS } from '@/lib/stamps/friends'
+import { lookFor } from '@/lib/stamps/marks'
 import type { SiteStats, StampsData } from '@/lib/stamps/types'
 import { placeName } from '@/lib/stamps/world'
 import { renderJojoSvg } from '@jojo-web/static'
+import links from 'public/links.json'
+
+const bareHost = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .map(({ id, data }) => ({
@@ -14,10 +17,27 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
   }))
   .sort((a, b) => a.date.localeCompare(b.date))
 
+const friends = links.friends[0].link_list
+  .map((f, i) => ({ ...f, order: i }))
+  .sort((a, b) => a.since.localeCompare(b.since) || a.order - b.order)
+  .map((f, i) => {
+    const host = bareHost(f.link)
+    return {
+      i,
+      name: f.name,
+      url: f.link,
+      host,
+      intro: f.intro,
+      since: f.since,
+      note: f.note ?? '',
+      ...lookFor(host, i)
+    }
+  })
+
 const data: StampsData = {
   stats: stats as unknown as SiteStats,
   posts,
-  friends: FRIENDS,
+  friends,
   jojo: __JOJO__
     ? renderJojoSvg({ idPrefix: 'stamp-jojo', emotion: 'happy', size: 400, decorative: true })
         .replace(/^<svg[^>]*>/, '')
@@ -28,14 +48,14 @@ const places = data.stats.countries.map(([code, visitors]) => [placeName(code), 
 const json = JSON.stringify(data).replaceAll('<', '\\u003c')
 ---
 
-<section class='stamps' data-stamps>
+<section class='stamps not-prose' data-stamps>
   <p class='st-key'>
     <span data-st='key' aria-hidden='true'></span>
     <span>每一个是 20 位访客</span>
   </p>
   <div class='st-sheet' data-st='sheet'></div>
 
-  <h2 class='st-h2' id='from'>他们从 {data.stats.countries.length} 个国家和地区来</h2>
+  <h3 class='st-h2'>他们从 {data.stats.countries.length} 个国家和地区来</h3>
   <p class='st-sub'>亮着灯的地方都有人来过。每架纸飞机是 100 位访客，正往墨尔本飞。</p>
   <div class='st-map' data-st='map'></div>
   <ul class='sr-only'>
@@ -44,7 +64,7 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c')
 
   <form class='st-try' data-st='try'>
     <div>
-      <h2 class='st-h2'>想在这里留一枚邮戳？</h2>
+      <h3 class='st-h2'>想在这里留一枚邮戳？</h3>
       <p class='st-sub'>先试盖一下，看看你的分享卡。只在你的浏览器里生成，不会提交。</p>
     </div>
     <div class='st-fields'>
@@ -90,6 +110,9 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c')
 <style is:global>
   .stamps {
     --st-hole: hsl(var(--border));
+    container-type: inline-size;
+    margin: 1.25em 0;
+    color: hsl(var(--foreground));
   }
   .stamps .vs {
     fill: none;
@@ -159,7 +182,7 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c')
   }
   .st-map {
     margin-top: 18px;
-    aspect-ratio: 1096 / 566;
+    aspect-ratio: 940 / 520;
   }
   .st-sheet > svg,
   .st-map > svg {
@@ -167,12 +190,11 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c')
     width: 100%;
     height: auto;
     border-radius: 4px;
-    box-shadow:
-      0 1px 2px hsl(var(--foreground) / 0.08),
-      0 14px 38px hsl(var(--foreground) / 0.06);
+    /* the article column clips its sides, so a wide shadow would show a hard edge */
+    box-shadow: 0 1px 2px hsl(var(--foreground) / 0.08);
   }
   .st-sheet + .st-h2 {
-    margin-top: 64px;
+    margin-top: 48px;
   }
   .st-sheet .month {
     transition: opacity 0.2s;
@@ -226,7 +248,7 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c')
   .st-try {
     display: grid;
     gap: 18px;
-    margin-top: 64px;
+    margin-top: 48px;
     padding: 24px;
     border: 1px solid hsl(var(--border));
     border-radius: 16px;
@@ -651,9 +673,15 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c')
     color: hsl(var(--muted-foreground));
   }
 
-  @media (max-width: 1023px) {
+  @container (max-width: 519.98px) {
+    .st-map {
+      aspect-ratio: 688 / 538;
+    }
     .st-sheet {
-      aspect-ratio: 748 / 2082;
+      aspect-ratio: 748 / 2154;
+    }
+    .st-fields {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   @media (max-width: 768px) {
@@ -681,17 +709,8 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c')
     .st-share {
       margin-top: 0;
     }
-    .st-fields {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
   @media (max-width: 640px) {
-    .st-sheet {
-      aspect-ratio: 388 / 3930;
-    }
-    .st-map {
-      aspect-ratio: 688 / 538;
-    }
     .st-try {
       padding: 18px;
     }

@@ -1,4 +1,4 @@
-/** Browser side of /stamps: draws the sheet, the map and the two dialogs. */
+/** Browser side of the stamps on /links: draws the sheet, the map and the two dialogs. */
 import { CARD_SIZE, createCards } from './cards'
 import { at, esc, INK_TEXT, jit, n1, nf, perf, rng, svg, text } from './draw'
 import { INK, mark, STAMPER } from './marks'
@@ -10,7 +10,6 @@ import {
   fan,
   kite,
   lantern,
-  markSpots,
   parasol,
   PER,
   PW,
@@ -51,6 +50,8 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   const sideEl = $('side')
   const guestsEl = $('guests')
   const tip = $('tip')
+  // the article column is animated and clipped, which would trap a fixed tooltip
+  document.body.append(tip)
 
   const drawn = Object.keys(SCENES).filter((k) => k !== 'solo')
   const drafts = ['2025-07', '2025-08', '2025-09', '2025-10', '2025-11', '2025-12']
@@ -66,17 +67,39 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   const postmark = (f: Friend, x: number, y: number, z: number, rot: number) =>
     `<g class="hit mk${f.trial ? ' wait' : ''}" data-f="${f.i}" style="--ink:${INK[f.ink]}" tabindex="0" role="button" aria-label="${esc(f.name)}，${zhDate(f.since)}，打开分享卡"><g transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(rot)}) scale(${z})"><g class="ink">${mark(f)}</g></g></g>`
 
-  const marksOn = (m: string) =>
-    markSpots(friendsIn(m))
-      .map(([f, x, y, z, rot]) => postmark(f, x, y, z, rot))
+  // Up to seven postmarks share the caption strip; a busier month takes a second row.
+  const marksOn = (m: string) => {
+    const list = friendsIn(m)
+    const n = list.length
+    const two = n > 7
+    const per = two ? Math.ceil(n / 2) : n
+    const z = two ? 0.7 : n > 4 ? 0.66 : 0.86
+    const step = two ? 47 : n > 4 ? 39 : 57
+    return list
+      .map((f, j) => {
+        const row = Math.floor(j / per)
+        const inRow = two && row ? n - per : per
+        const x = SW - 18 - 33 * z - (inRow - 1 - (j % per)) * step
+        return postmark(
+          f,
+          x,
+          (two ? (row ? 262 : 217) : 251) + jit(f.i + 30, 1.5),
+          z,
+          jit(f.i + 7, 16)
+        )
+      })
       .join('')
+  }
 
+  // Below about 300px a stamp drops its caption (the tooltip has it) and grows the month.
+  let compact = false
   const stamp = (m: string) => {
     const counted = stats.months[m]
-    const caption = counted
-      ? `${nf(unitCount(stats, m))} ${SCENES[m].word}${lastDay.startsWith(m) ? `，到 ${+lastDay.slice(8)} 日` : ''}`
-      : ''
-    return `<rect width="${SW}" height="${SH}" fill="#fff"/><g transform="translate(14 14)">${picture(m)}</g>${text(15, 256, 25, `${mon(m)} 月`, `${BOLD} ${INK_FILL}`)}${text(15, 277, 14, caption, 'fill="#565c86"')}${marksOn(m)}`
+    const caption =
+      counted && !compact
+        ? `${nf(unitCount(stats, m))} ${SCENES[m].word}${lastDay.startsWith(m) ? `，到 ${+lastDay.slice(8)} 日` : ''}`
+        : ''
+    return `<rect width="${SW}" height="${SH}" fill="#fff"/><g transform="translate(14 14)">${picture(m)}</g>${text(15, compact ? 264 : 256, compact ? 30 : 25, `${mon(m)} 月`, `${BOLD} ${INK_FILL}`)}${text(15, 277, 14, caption, 'fill="#565c86"')}${marksOn(m)}`
   }
 
   const draft = (m: string) => {
@@ -92,13 +115,14 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   let cols = 0
   let revealed = false
   const drawSheet = (force = false) => {
-    const c = innerWidth < 640 ? 1 : innerWidth < 1024 ? 2 : 3
+    const c = sheetEl.clientWidth < 520 ? 2 : 3
     if (c === cols && !force) return
     cols = c
-    const pad = c === 1 ? 20 : 26
+    const pad = 26
+    compact = sheetEl.clientWidth < c * 300
     const rows = Math.ceil(drawn.length / c)
     const w = c * SW + pad * 2
-    const perRow = c === 1 ? 2 : c === 2 ? 4 : 6
+    const perRow = c === 2 ? 3 : 6
     const k = (c * SW) / perRow / 174
     const top = pad + rows * SH + 62
     const h = top + Math.ceil(drafts.length / perRow) * 108 * k + pad
@@ -150,10 +174,10 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   let mapMode = ''
   let flown = false
   const drawMap = () => {
-    const small = innerWidth < 640
+    const small = mapEl.clientWidth < 520
     if (mapMode === String(small)) return
     mapMode = String(small)
-    const [W, H, scale] = small ? [620, 470, 1.4] : [1016, 486, 1]
+    const [W, H, scale] = small ? [620, 470, 1.4] : [860, 440, 1]
     const { svg: art, planes } = worldMap(W, H, stats.countries, scale)
     // the same white sheet and pinholes as the year above
     const edge = small ? 20 : 26
@@ -281,7 +305,7 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     current = f
     // "applied through the links page" is bookkeeping, not something to quote
     const note = /^通过友链申请/.test(f.note) ? '' : f.note
-    sideEl.innerHTML = `<p class="st-eyebrow">${f.trial ? '试盖' : `第 ${f.i + 1} 位朋友`}</p><h2>${esc(f.name)}</h2>${f.intro ? `<p class="st-lead">${esc(f.intro)}</p>` : ''}${note ? `<figure class="st-note"><blockquote>${esc(note)}</blockquote><figcaption>Joye</figcaption></figure>` : ''}<p class="st-since">${f.trial ? '加了友链，这枚邮戳才会留在邮票上。' : `${zhDate(f.since)}相识`}</p>${f.trial ? `<a class="st-btn" href="/links#apply-links">去申请友链</a>` : `<a class="st-visit" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.host)}</a>`}<div class="st-share"><h3>分享卡</h3><div class="st-seg" role="group" aria-label="卡片比例"><button type="button" data-tall="1">竖版</button><button type="button" data-tall="0">横版</button></div><div class="st-acts"><button type="button" class="st-btn st-btn-main" data-act="save">保存图片</button><button type="button" class="st-btn" data-act="copy">复制文案</button></div><p class="st-msg" data-st="msg" role="status"></p></div>`
+    sideEl.innerHTML = `<p class="st-eyebrow">${f.trial ? '试盖' : `第 ${f.i + 1} 位朋友`}</p><h2>${esc(f.name)}</h2>${f.intro ? `<p class="st-lead">${esc(f.intro)}</p>` : ''}${note ? `<figure class="st-note"><blockquote>${esc(note)}</blockquote><figcaption>Joye</figcaption></figure>` : ''}<p class="st-since">${f.trial ? '加了友链，这枚邮戳才会留在邮票上。' : `${zhDate(f.since)}相识`}</p>${f.trial ? `<a class="st-btn" href="#apply-links" data-act="apply">去申请友链</a>` : `<a class="st-visit" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.host)}</a>`}<div class="st-share"><h3>分享卡</h3><div class="st-seg" role="group" aria-label="卡片比例"><button type="button" data-tall="1">竖版</button><button type="button" data-tall="0">横版</button></div><div class="st-acts"><button type="button" class="st-btn st-btn-main" data-act="save">保存图片</button><button type="button" class="st-btn" data-act="copy">复制文案</button></div><p class="st-msg" data-st="msg" role="status"></p></div>`
     guestsEl.innerHTML = ''
     drawCard()
     show('friend')
@@ -341,8 +365,8 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   }
   const copy = async () => {
     const link = current.trial
-      ? `${SITE}/stamps`
-      : `${SITE}/stamps#${encodeURIComponent(current.host)}`
+      ? `${SITE}/links#stamps`
+      : `${SITE}/links#${encodeURIComponent(current.host)}`
     try {
       await navigator.clipboard.writeText(
         `我的邮戳盖在了 Joye Blog 的邮票上，第 ${current.i + 1} 枚。${cards.story(current)}\n${link}`
@@ -498,6 +522,11 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     tip.style.top = `${y + r.height + 26 > innerHeight ? y - r.height - 12 : y + 16}px`
   }
 
+  const friendFromHash = () => {
+    const host = decodeURIComponent(location.hash.slice(1))
+    return friends.find((x) => x.host === host)
+  }
+
   /* ---------- events ---------- */
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'touch') tell(e.target, e.clientX, e.clientY)
@@ -536,6 +565,8 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
         )
       return
     }
+    // the form is further down this same page
+    if (near('[data-act="apply"]')) return dialog.close()
     if (near('[data-act="save"]')) return void save()
     if (near('[data-act="copy"]')) return void copy()
     const f = near('[data-f]')
@@ -554,7 +585,7 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   dialog.addEventListener('close', () => {
     run++
     tool.style.display = 'none'
-    if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+    if (friendFromHash()) history.replaceState(null, '', location.pathname + location.search)
   })
 
   $<HTMLFormElement>('try').addEventListener('submit', async (e) => {
@@ -612,13 +643,10 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   drawSheet()
   drawMap()
 
-  // /stamps#their.site opens that friend's card, /stamps#2026-09 that month
+  // /links#their.site opens that friend's card
   const openFromHash = () => {
-    const key = decodeURIComponent(location.hash.slice(1))
-    if (!key) return
-    const f = friends.find((x) => x.host === key)
+    const f = friendFromHash()
     if (f) openFriend(f)
-    else if (stats.months[key] && SCENES[key]) openMonth(key)
   }
   addEventListener('hashchange', openFromHash)
   openFromHash()

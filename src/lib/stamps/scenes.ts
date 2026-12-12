@@ -3,7 +3,7 @@
  * thing is PER visitors, placed left to right on the day they came; on a
  * friend's card one thing is one visitor of that single day.
  */
-import { at, cloud, dots, fillSky, hill, jit, mix, n1, pickc, pine, rng } from './draw'
+import { at, cloud, dots, fillSky, hill, mix, n1, pickc, pine, rng } from './draw'
 import { INK, motif } from './marks'
 import type { Friend, KeepOut, Rng, Scene, SceneOpts, SiteStats, Spot, Zone } from './types'
 
@@ -449,28 +449,6 @@ SCENES.solo = {
     pine(W * 0.92, H * 0.87, 1.5),
   hero: (f, x, y) =>
     `<circle cx="${x}" cy="${y}" r="74" fill="#fff3cf" opacity=".12"/><circle cx="${x}" cy="${y}" r="56" fill="#fff3cf" opacity=".2"/><circle cx="${x}" cy="${y}" r="42" fill="#fdf0c6"/>${badge(f, x, y, 1.2, '#fdf0c6')}`
-}
-
-/** Where a month's postmarks sit: one row in the caption strip, two from eight friends up. */
-export const markSpots = (
-  list: Friend[]
-): [f: Friend, x: number, y: number, z: number, rot: number][] => {
-  const n = list.length
-  const two = n > 7
-  const per = two ? Math.ceil(n / 2) : n
-  const z = two ? 0.7 : n > 4 ? 0.66 : 0.86
-  const step = two ? 47 : n > 4 ? 39 : 57
-  return list.map((f, j) => {
-    const row = Math.floor(j / per)
-    const inRow = two && row ? n - per : per
-    return [
-      f,
-      SW - 18 - 33 * z - (inRow - 1 - (j % per)) * step,
-      (two ? (row ? 262 : 217) : 251) + jit(f.i + 30, 1.5),
-      z,
-      jit(f.i + 7, 16)
-    ]
-  })
 }
 
 export const daysIn = (m: string) => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate()
