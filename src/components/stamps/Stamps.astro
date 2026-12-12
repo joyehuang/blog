@@ -1,13 +1,10 @@
 ---
 import { getCollection } from 'astro:content'
 import stats from '@/data/site-stats.json'
-import { lookFor } from '@/lib/stamps/marks'
+import { FRIENDS } from '@/lib/stamps/friends'
 import type { SiteStats, StampsData } from '@/lib/stamps/types'
 import { placeName } from '@/lib/stamps/world'
 import { renderJojoSvg } from '@jojo-web/static'
-import links from 'public/links.json'
-
-const bareHost = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft))
   .map(({ id, data }) => ({
@@ -17,27 +14,10 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
   }))
   .sort((a, b) => a.date.localeCompare(b.date))
 
-const friends = links.friends[0].link_list
-  .map((f, i) => ({ ...f, order: i }))
-  .sort((a, b) => a.since.localeCompare(b.since) || a.order - b.order)
-  .map((f, i) => {
-    const host = bareHost(f.link)
-    return {
-      i,
-      name: f.name,
-      url: f.link,
-      host,
-      intro: f.intro,
-      since: f.since,
-      note: f.note ?? '',
-      ...lookFor(host, i)
-    }
-  })
-
 const data: StampsData = {
   stats: stats as unknown as SiteStats,
   posts,
-  friends,
+  friends: FRIENDS,
   jojo: __JOJO__
     ? renderJojoSvg({ idPrefix: 'stamp-jojo', emotion: 'happy', size: 400, decorative: true })
         .replace(/^<svg[^>]*>/, '')

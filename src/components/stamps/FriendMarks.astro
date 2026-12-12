@@ -1,0 +1,79 @@
+---
+import { jit, svg } from '@/lib/stamps/draw'
+import { FRIENDS } from '@/lib/stamps/friends'
+import { mark, MARK_CSS } from '@/lib/stamps/marks'
+---
+
+<ul class='friend-marks not-prose'>
+  {
+    FRIENDS.map((f) => (
+      <li>
+        <a
+          href={`/stamps#${encodeURIComponent(f.host)}`}
+          aria-label={`${f.name}的邮戳，打开分享卡`}
+        >
+          <Fragment
+            set:html={svg(
+              76,
+              76,
+              `<g transform="translate(38 38) rotate(${jit(f.i + 7, 14).toFixed(1)})">${mark(f)}</g>`,
+              'aria-hidden="true"'
+            )}
+          />
+          <span>{f.name}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+<style is:inline set:html={MARK_CSS.replaceAll('.vs', '.friend-marks .vs')}></style>
+
+<style>
+  .friend-marks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 16px 8px;
+    margin: 16px 0 24px;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    border-radius: 12px;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    text-align: center;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  a :global(svg) {
+    width: 80px;
+    height: 80px;
+    transition: transform 0.2s ease;
+  }
+  a:hover {
+    color: hsl(var(--foreground));
+  }
+  a:hover :global(svg) {
+    transform: rotate(-6deg) scale(1.08);
+  }
+  a:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 4px;
+  }
+  span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a :global(svg) {
+      transition: none;
+    }
+    a:hover :global(svg) {
+      transform: none;
+    }
+  }
+</style>

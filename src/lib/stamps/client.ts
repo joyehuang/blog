@@ -10,6 +10,7 @@ import {
   fan,
   kite,
   lantern,
+  markSpots,
   parasol,
   PER,
   PW,
@@ -65,29 +66,10 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   const postmark = (f: Friend, x: number, y: number, z: number, rot: number) =>
     `<g class="hit mk${f.trial ? ' wait' : ''}" data-f="${f.i}" style="--ink:${INK[f.ink]}" tabindex="0" role="button" aria-label="${esc(f.name)}，${zhDate(f.since)}，打开分享卡"><g transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(rot)}) scale(${z})"><g class="ink">${mark(f)}</g></g></g>`
 
-  // Up to seven postmarks share the caption strip; a busier month takes a second row.
-  const marksOn = (m: string) => {
-    const list = friendsIn(m)
-    const n = list.length
-    const two = n > 7
-    const per = two ? Math.ceil(n / 2) : n
-    const z = two ? 0.7 : n > 4 ? 0.66 : 0.86
-    const step = two ? 47 : n > 4 ? 39 : 57
-    return list
-      .map((f, j) => {
-        const row = Math.floor(j / per)
-        const inRow = two && row ? n - per : per
-        const x = SW - 18 - 33 * z - (inRow - 1 - (j % per)) * step
-        return postmark(
-          f,
-          x,
-          (two ? (row ? 262 : 217) : 251) + jit(f.i + 30, 1.5),
-          z,
-          jit(f.i + 7, 16)
-        )
-      })
+  const marksOn = (m: string) =>
+    markSpots(friendsIn(m))
+      .map(([f, x, y, z, rot]) => postmark(f, x, y, z, rot))
       .join('')
-  }
 
   const stamp = (m: string) => {
     const counted = stats.months[m]
@@ -630,11 +612,13 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   drawSheet()
   drawMap()
 
-  // /stamps#their.site opens that friend's card
+  // /stamps#their.site opens that friend's card, /stamps#2026-09 that month
   const openFromHash = () => {
-    const host = decodeURIComponent(location.hash.slice(1))
-    const f = host && friends.find((x) => x.host === host)
+    const key = decodeURIComponent(location.hash.slice(1))
+    if (!key) return
+    const f = friends.find((x) => x.host === key)
     if (f) openFriend(f)
+    else if (stats.months[key] && SCENES[key]) openMonth(key)
   }
   addEventListener('hashchange', openFromHash)
   openFromHash()

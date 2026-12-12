@@ -8,9 +8,11 @@ import Comment from '@/components/comment/Comment.astro'
 import PageLayout from '@/layouts/CommonPage.astro'
 import FriendList from '@/components/links/FriendList.astro'
 import FriendConstellation from '@/components/links/FriendConstellation.astro'
+import FriendMarks from '@/components/stamps/FriendMarks.astro'
 
 const headings = [
   { depth: 2, slug: 'friend-links', text: 'Friend Links' },
+  { depth: 2, slug: 'friend-marks', text: 'Postmarks' },
   { depth: 2, slug: 'apply-links', text: 'Apply Links' }
 ]
 
@@ -25,9 +27,13 @@ const copyAllScript = `navigator.clipboard.writeText(${JSON.stringify(allApplyTe
   <h2 id='friend-links'>Friend Links</h2>
   <p>朋友是天上的星，你在中央——每条线是一段连接。把鼠标移到星上看 ta 是谁。</p>
   <FriendConstellation list={friends[0]} />
+  <h2 id='friend-marks'>Postmarks</h2>
   <p>
-    每位朋友还有一枚自己的邮戳，盖在<a href='/stamps'>每月的邮票</a>上，点开就是 ta 的分享卡。
+    每位朋友都有一枚自己的邮戳，点开就是 ta 的分享卡。哪个月来的，就盖在<a href='/stamps'
+      >哪个月的邮票</a
+    >上。
   </p>
+  <FriendMarks />
   <Collapse title='Links with Bad Status'>
     <FriendList list={friends[1]} />
   </Collapse>

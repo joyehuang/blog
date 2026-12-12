@@ -1,6 +1,9 @@
 ---
 import { getCollection } from 'astro:content'
 
+import { Button } from 'astro-pure/user'
+import StampRow from '@/components/stamps/StampRow.astro'
+
 import Section from './Section.astro'
 
 interface Props {
@@ -74,4 +77,13 @@ const items = [
       ))
     }
   </div>
+  {
+    /* /stamps has no English version yet */
+    lang === 'zh' && (
+      <>
+        <StampRow />
+        <Button title='整版邮票' class='w-fit self-end' href='/stamps' style='ahead' />
+      </>
+    )
+  }
 </Section>
