@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>站点护照与邮票</title>
-<meta name="claude:search" content="Interactive prototype of a personal site's dashboard in two views: a sky-blue passport that flips open, and a 2026 sheet of twelve illustrated postage stamps. Daily traffic becomes lit punch holes and engraved hills; each friend link is a unique visa stamp or coloured postmark pressed on by an animated rubber stamper. Opening a friend shows a share card that can be saved as an image.">
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Joye Blog 的 2026 年邮票</title>
+<meta name="claude:search" content="Interactive prototype of a personal site's dashboard as a sheet of twelve illustrated stamps for 2026. Visitors are the things in each picture: umbrellas in the March rain, kites in April, beach parasols in July, lanterns in September, each standing for twenty real visitors and placed by the day they came. Friends leave postmarks, and each friend gets a share card showing every visitor of the day they arrived.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&display=swap">
-<style>/*CSS*/</style></head><body data-v="passport">
-<header class="wrap" id="bar"><b>Joye Blog</b><div id="tabs" role="tablist" aria-label="视图"><button role="tab" data-v="passport">护照</button><button role="tab" data-v="stamps">邮票</button></div></header>
+<style>/*CSS*/</style></head><body>
+<header class="wrap" id="bar"><b>Joye Blog</b></header>
 <main class="wrap">
-<section class="view" id="v-passport"><h1>94 个国家和地区，在这本护照上盖过章</h1><p class="sub">从 2025 年 7 月 4 日第一次提交到今天。访客是入境章，每天是一个孔，朋友是签证。</p>
-<div id="book"><dl id="nums"></dl><div class="pg" id="L"></div><div class="pg" id="R"></div><div id="leaf"><div></div><div class="b"></div></div></div><div class="ctl" id="pages"></div><p id="hint"></p></section>
-<section class="view" id="v-stamps"><h1>二月还是平原，七月成了山</h1><p class="sub">每个月印一枚邮票。朋友在哪个月来，邮戳就盖在哪一枚上。</p><div id="sheet"></div></section>
+<h1>二月的雪地空荡荡，七月的沙滩挤满了人</h1>
+<p class="sub">每月一枚邮票，访客就是画里的东西，按到访的日子从左排到右。朋友在哪个月来，邮戳就盖在哪一枚上。</p>
+<p class="key"><span id="key" aria-hidden="true"></span>每一个是 20 位访客</p>
+<div id="sheet"></div>
+<h2 class="sec">他们从 94 个国家和地区来</h2><p class="sub">一封信是 100 位访客。</p>
+<div id="mail"></div>
 <form id="try"><h2>新朋友来了会怎样</h2><p>填一个试试，盖完章会生成 Ta 的分享卡。示例数据，只在这一页生效。</p><label for="tn">名字<input id="tn" maxlength="16" value="阿树" autocomplete="off"></label><label for="tu">网址<input id="tu" maxlength="40" value="ashu.blog" autocomplete="off"></label><label for="ti">签名<input id="ti" maxlength="40" value="慢慢写，也算数" autocomplete="off"></label><button class="go">盖章</button></form>
 </main>
-<dialog id="share" aria-label="分享卡"><button class="x" aria-label="关闭">×</button><div class="sh"><div id="card"></div><div id="side"></div></div></dialog>
-<div id="stamper" aria-hidden="true"></div><div id="tip" aria-hidden="true"></div><div id="defs"></div>
+<dialog id="share" aria-label="详情"><button class="x" aria-label="关闭">×</button><div class="sh"><div id="card"></div><div id="side"></div></div></dialog>
+<div id="tip" aria-hidden="true"></div><div id="defs"></div>
 <script>/*JS*/</script></body></html>
