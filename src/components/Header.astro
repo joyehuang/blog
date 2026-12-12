@@ -1,5 +1,11 @@
 ---
-import { getLangFromUrl, hasEnAlternate, localizedPath, useTranslations, type Lang } from '@/i18n/ui'
+import {
+  getLangFromUrl,
+  hasEnAlternate,
+  localizedPath,
+  useTranslations,
+  type Lang
+} from '@/i18n/ui'
 
 import { Icon } from 'astro-pure/user'
 import LanguageSwitcher from '@/components/LanguageSwitcher.astro'
@@ -51,22 +57,28 @@ const searchHref = localizedPath('/search', lang)
     {/* Menu links */}
     <div
       id='headerExpandContent'
-      class='end-0 start-0 top-12 grid border border-transparent group-[.not-top]:rounded-xl group-[.expanded]:opacity-100 dark:group-[.expanded.not-top]:bg-muted max-md:absolute max-md:opacity-0 max-md:group-[.not-top]:border-border max-md:group-[.expanded.not-top]:bg-background max-md:group-[.not-top]:px-4 max-md:group-[.not-top]:py-2 md:grid-rows-1'
+      class='end-0 start-0 top-12 grid border border-transparent group-[.not-top]:rounded-xl group-[.expanded]:opacity-100 dark:group-[.expanded.not-top]:bg-muted max-[859.98px]:absolute max-[859.98px]:opacity-0 max-[859.98px]:group-[.not-top]:border-border max-[859.98px]:group-[.expanded.not-top]:bg-background max-[859.98px]:group-[.not-top]:px-4 max-[859.98px]:group-[.not-top]:py-2 min-[860px]:grid-rows-1'
     >
-      <div class='flex flex-col items-center justify-center overflow-hidden md:flex-row'>
+      <div class='flex flex-col items-center justify-center overflow-hidden min-[860px]:flex-row'>
         {
           menu.map((item) => (
             <a
               href={item.link}
-              class='w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary md:w-fit md:px-1 md:text-sm lg:px-3 lg:text-base'
+              class='w-full flex-none grow py-2 text-right font-medium transition-none hover:text-primary min-[860px]:w-fit min-[860px]:px-1 min-[860px]:text-sm lg:px-2 lg:text-base'
               aria-label='Nav menu item'
             >
               {item.title}
             </a>
           ))
         }
-        <div class='flex w-full grow flex-row justify-end gap-x-3 md:w-fit md:gap-x-5'>
-          <a class='px-1 py-2 transition-none md:px-2' href={searchHref} title={t('nav.search')}>
+        <div
+          class='flex w-full grow flex-row justify-end gap-x-3 min-[860px]:w-fit min-[860px]:gap-x-5'
+        >
+          <a
+            class='px-1 py-2 transition-none min-[860px]:px-2'
+            href={searchHref}
+            title={t('nav.search')}
+          >
             <span class='sr-only'>{t('nav.search')}</span>
             <Icon name='search' class='size-5' />
           </a>
@@ -96,7 +108,7 @@ const searchHref = localizedPath('/search', lang)
       </button>
       <button
         id='toggleMenu'
-        class='rounded-md border p-1.5 transition-colors hover:bg-border md:hidden sm:group-[.not-top]:rounded-xl'
+        class='rounded-md border p-1.5 transition-colors hover:bg-border min-[860px]:hidden sm:group-[.not-top]:rounded-xl'
         aria-controls='headerExpandContent'
         aria-expanded='false'
       >
@@ -115,8 +127,9 @@ const searchHref = localizedPath('/search', lang)
   }
 </script>
 <script>
-  import { setTheme, showToast } from 'astro-pure/utils'
   import { trackSiteEvent } from '@/lib/analytics'
+
+  import { setTheme, showToast } from 'astro-pure/utils'
 
   class Header extends HTMLElement {
     private toggleMenuBtn: HTMLElement | null = null
@@ -215,17 +228,17 @@ const searchHref = localizedPath('/search', lang)
       transform: translateY(-5rem);
     }
   }
-  @media (min-width: 800px) {
+  @media (min-width: 1200px) {
     header-component.not-top {
-      margin-inline: 8%;
+      margin-inline: 5%;
     }
   }
   :global(.dark) header-component.not-top {
     background-color: hsl(var(--muted) / var(--un-bg-opacity));
   }
 
-  /* header menu */
-  @media (max-width: 767.98px) {
+  /* header menu: ten items need 860px to sit in one row */
+  @media (max-width: 859.98px) {
     #headerExpandContent {
       top: calc(100% + 0.5rem);
       grid-template-rows: 0fr;
