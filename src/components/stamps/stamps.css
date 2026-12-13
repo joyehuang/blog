@@ -1,0 +1,939 @@
+/* Everything the friends section, the stamps and the application form share on /links.
+   Most of it styles pictures drawn in the browser, so it cannot be scoped. */
+.stamps {
+  --st-paper: #fff;
+  --st-edge: hsl(228 24% 84%);
+  --st-blank: hsl(220 30% 95%);
+  --st-ground: hsl(224 22% 76%);
+  --st-tree: #14806a;
+  --st-line: #ea5c38;
+  --st-glow: #fe6a4a;
+  container-type: inline-size;
+}
+.stamps h3 {
+  color: hsl(var(--foreground));
+}
+.dark .stamps {
+  --st-paper: #20243b;
+  --st-ink: #eceffc;
+  --st-dim: #a3abcf;
+  --st-edge: #434b73;
+  --st-blank: #161929;
+  --st-ground: #39416a;
+  --st-tree: #4fb598;
+  --st-line: #ff8a63;
+  --st-glow: #ffe0b8;
+  --ink-blue: #82c4f7;
+  --ink-red: #ff957f;
+  --ink-violet: #c4a6f5;
+  --ink-green: #74d6b8;
+  --ink-black: #c5ccf0;
+}
+.stamps .vs {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.stamps .vs text {
+  fill: var(--c);
+  stroke: none;
+}
+.stamps .vs .f {
+  fill: var(--c);
+}
+.stamps .vs .mo {
+  stroke-width: 2.2;
+}
+.stamps .ink {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.stamps .hit {
+  cursor: pointer;
+}
+.stamps svg [tabindex]:focus {
+  outline: none;
+}
+.stamps svg [tabindex]:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+.stamps .wait {
+  visibility: hidden;
+}
+
+.st-key {
+  display: inline-flex;
+  gap: 2px;
+  margin: 0 2px;
+  vertical-align: -8px;
+}
+.st-key svg {
+  display: block;
+  width: 28px;
+  overflow: visible;
+}
+.st-h2 {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.st-sub {
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+
+/* The aspect ratios hold the space until the pictures are drawn. */
+.st-sheet {
+  position: relative;
+  aspect-ratio: 1072 / 1374;
+}
+.st-map {
+  margin-top: 20px;
+  aspect-ratio: 860 / 356;
+}
+.st-sheet > svg,
+.st-map > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.st-sheet + .st-h2 {
+  margin-top: 56px;
+}
+.st-sheet .paper {
+  fill: var(--st-paper);
+  stroke: var(--st-edge);
+}
+.st-sheet .draft .paper {
+  fill: var(--st-blank);
+}
+.st-sheet .ground {
+  stroke: var(--st-ground);
+  stroke-width: 1.5;
+}
+.st-sheet .trees {
+  fill: var(--st-tree);
+  stroke: var(--st-blank);
+}
+.st-sheet .month.hit {
+  transform-box: fill-box;
+}
+.st-sheet .month.hit .paper {
+  transition: stroke 0.2s;
+}
+.st-sheet .month.hit:hover .paper {
+  stroke: hsl(var(--primary));
+}
+.st-sheet .month {
+  transition: opacity 0.2s;
+}
+.st-sheet .d {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.st-sheet .pre .d,
+.st-sheet .pre .ink {
+  opacity: 0;
+}
+.st-sheet .grow .d {
+  animation: st-come 0.42s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  animation-delay: calc(var(--d) * 48ms);
+}
+.st-sheet .grow .ink {
+  animation: st-hit 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) 1.75s both;
+}
+@keyframes st-come {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.9);
+  }
+}
+@keyframes st-hit {
+  from {
+    opacity: 0;
+    scale: 2.2;
+  }
+  60% {
+    opacity: 1;
+    scale: 0.94;
+  }
+}
+
+/* ---------- friends: one small stamp each ---------- */
+.fs-wall {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 22px 18px;
+  margin: 1.5em 0 0;
+  /* the article column clips its sides, and postmarks hang over the edge */
+  padding: 10px 12px 0 0;
+  list-style: none;
+}
+.fs-wall li {
+  position: relative;
+}
+.fs-link {
+  display: block;
+  border-radius: 4px;
+}
+/* a drop shadow follows the torn edge, a border would not */
+.fs-stamp {
+  display: block;
+  filter: drop-shadow(0 0 0.6px var(--st-edge)) drop-shadow(0 0 0.6px var(--st-edge));
+  transition: transform 0.2s ease;
+}
+.fs-paper {
+  --r: 2.6px;
+  display: block;
+  padding: 7px;
+  background: var(--st-paper);
+  mask:
+    radial-gradient(var(--r), #0000 96%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) /
+      calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+}
+.fs-face {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--st-blank);
+}
+.fs-face > svg {
+  width: 100%;
+  height: 100%;
+}
+.fs-face > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+}
+.fs-name {
+  display: -webkit-box;
+  margin-top: 8px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: hsl(var(--foreground));
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  transition: color 0.2s;
+}
+.fs-link:hover .fs-stamp,
+.fs-link:focus-visible .fs-stamp {
+  transform: translateY(-3px);
+}
+.fs-link:hover .fs-name {
+  color: hsl(var(--primary));
+}
+/* the postmark hangs over the top right corner of its stamp */
+.fs-mark {
+  position: absolute;
+  top: -10px;
+  right: -12px;
+  width: 50%;
+  border-radius: 9999px;
+  transition: transform 0.2s ease;
+}
+.fs-mark::after {
+  position: absolute;
+  inset: -4px;
+  content: '';
+}
+.fs-mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.fs-mark:hover {
+  transform: scale(1.14) rotate(-6deg);
+}
+.fs-next .fs-face {
+  color: hsl(var(--muted-foreground));
+  place-items: center;
+}
+.fs-next .fs-face > svg {
+  width: 26px;
+  height: 26px;
+}
+.fs-next .fs-name {
+  color: hsl(var(--muted-foreground));
+}
+
+/* ---------- applying ---------- */
+.ap h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.ap-info {
+  display: grid;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ap-info li + li {
+  border-top: 1px solid hsl(var(--border));
+}
+.ap-info button {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  text-align: start;
+}
+.ap-info span {
+  color: hsl(var(--muted-foreground));
+}
+.ap-info b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.ap-info svg {
+  width: 18px;
+  height: 18px;
+  color: hsl(var(--muted-foreground));
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.ap-info button:hover svg {
+  opacity: 1;
+}
+.ap-all {
+  margin-inline-start: 12px;
+  color: hsl(var(--primary));
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ap-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 204px;
+  gap: 24px 36px;
+  margin-top: 40px;
+}
+.ap-fields {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.ap-fields label {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.9375rem;
+}
+.ap-fields input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-size: 1rem;
+}
+.ap-fields input::placeholder {
+  color: hsl(var(--muted-foreground) / 0.65);
+}
+.ap-note {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.9375rem;
+  text-wrap: pretty;
+}
+.ap-side {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  /* room for the stamper, which the article column would clip */
+  padding-inline-end: 24px;
+}
+.ap-preview {
+  position: relative;
+  width: 148px;
+}
+.ap-preview .fs-name {
+  font-size: 0.9375rem;
+}
+.ap-preview .fs-paper {
+  --r: 3.4px;
+  padding: 10px;
+}
+.ap-preview .fs-mark {
+  top: -16px;
+  right: -22px;
+  width: 78px;
+}
+.ap-preview .fs-mark.empty::before {
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed hsl(var(--muted-foreground) / 0.7);
+  border-radius: 9999px;
+  background: hsl(var(--background) / 0.8);
+  content: '';
+}
+
+/* ---------- the map ---------- */
+.st-map .land {
+  fill: none;
+  stroke: hsl(var(--foreground) / 0.17);
+  stroke-width: 3.3;
+  stroke-linecap: round;
+}
+.st-map .lights {
+  fill: var(--st-line);
+}
+.st-map .lines path {
+  fill: none;
+  stroke: var(--st-line);
+  opacity: 0.22;
+}
+.st-map .lines .from {
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.st-map .hot,
+.st-map .lines path.hot {
+  fill: transparent;
+  opacity: 1;
+}
+.st-map .lines path.hot {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 26;
+}
+.st-map .runners {
+  pointer-events: none;
+}
+.st-map .runners path {
+  display: none;
+  fill: none;
+  stroke: var(--st-glow);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.016 0.984;
+}
+.st-map .home {
+  fill: var(--st-line);
+  pointer-events: none;
+}
+.st-map .home .ring {
+  fill: hsl(var(--background));
+  stroke: var(--st-line);
+  stroke-width: 2;
+}
+.st-map .names text {
+  fill: hsl(var(--foreground));
+  stroke: hsl(var(--background));
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-weight: 500;
+}
+.st-map .fly,
+.st-map .lights,
+.st-map .runners,
+.st-map .names text {
+  transition: opacity 0.2s;
+}
+.st-map.focus .fly:not(.on),
+.st-map.focus .runners {
+  opacity: 0.12;
+}
+.st-map.focus .fly.on path:not(.hot) {
+  opacity: 0.62;
+}
+.st-map.focus .names text:not(.on, .here) {
+  opacity: 0.35;
+}
+.st-map.pre:not(.go) .lines path:not(.hot) {
+  opacity: 0;
+}
+.st-map.pre.go .lines path:not(.hot, .from) {
+  animation: st-draw 1.5s cubic-bezier(0.4, 0, 0.3, 1) calc(var(--i) * 1s) backwards;
+}
+.st-map.pre.live .runners path {
+  display: inline;
+  animation: st-run var(--t) linear var(--i) infinite;
+}
+@keyframes st-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes st-run {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  color: hsl(var(--foreground));
+  font-weight: 500;
+  transition:
+    background-color 0.2s,
+    opacity 0.2s;
+}
+.st-btn:hover {
+  background: hsl(var(--muted));
+}
+.st-btn-main {
+  border-color: hsl(var(--foreground));
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.st-btn-main:hover {
+  background: hsl(var(--foreground));
+  opacity: 0.86;
+}
+
+.st-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  max-width: 280px;
+  padding: 8px 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  background: hsl(var(--popover));
+  box-shadow: 0 10px 28px hsl(var(--foreground) / 0.12);
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.st-tip.on {
+  opacity: 1;
+}
+.st-tip b {
+  display: block;
+  color: hsl(var(--popover-foreground));
+  font-weight: 600;
+}
+
+.st-stamper {
+  position: absolute;
+  z-index: 5;
+  display: none;
+  width: 150px;
+  height: 220px;
+  transform-origin: 50% 194px;
+  pointer-events: none;
+}
+.st-stamper svg {
+  display: block;
+  filter: drop-shadow(0 16px 12px rgb(35 40 92 / 0.25));
+}
+
+.st-dialog {
+  width: min(1000px, 94vw);
+  max-height: 94vh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid hsl(var(--border));
+  border-radius: 16px;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+}
+.st-dialog::backdrop {
+  background: rgb(13 16 56 / 0.62);
+}
+.dark .st-dialog::backdrop {
+  background: rgb(0 0 0 / 0.72);
+}
+.st-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 36px;
+  padding: 28px;
+}
+.st-dialog[data-kind='month'] .st-body,
+.st-dialog[data-shape='wide'] .st-body {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+.st-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: hsl(var(--card));
+  transition: background-color 0.2s;
+}
+.st-close:hover {
+  background: hsl(var(--muted));
+}
+.st-card {
+  position: relative;
+  align-self: start;
+}
+/* Friends sit under the picture, the text column runs beside both. */
+.st-dialog[data-kind='month'] .st-body {
+  grid-template-rows: auto 1fr;
+  row-gap: 0;
+}
+.st-dialog[data-kind='month'] .st-side {
+  grid-row: span 2;
+}
+.st-came:empty {
+  display: none;
+}
+/* The dot is the legend for the marks under the daily bars. */
+.st-dot::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 7px;
+  border-radius: 9999px;
+  background: #fe6a4a;
+  vertical-align: middle;
+}
+.st-card > svg {
+  display: block;
+  width: auto;
+  height: min(80vh, 680px);
+  border-radius: 6px;
+}
+.st-dialog[data-kind='friend'][data-shape='wide'] .st-card > svg {
+  width: 100%;
+  height: auto;
+}
+.st-picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.st-card > .st-strip {
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  overflow: visible;
+  border-radius: 0;
+}
+.st-strip .bar {
+  fill: hsl(var(--primary));
+  transition: opacity 0.15s;
+}
+.st-strip .tick {
+  fill: hsl(var(--muted-foreground));
+}
+.st-day {
+  min-height: 3em;
+  margin: 8px 0 0;
+  font-weight: 500;
+}
+.st-card .d {
+  transition: opacity 0.15s;
+}
+.st-card.focus .d:not(.on) {
+  opacity: 0.14;
+}
+.st-card.focus .bar:not(.on) {
+  opacity: 0.3;
+}
+
+.st-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.st-side > * {
+  max-width: 100%;
+}
+.st-eyebrow {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.9375rem;
+}
+.st-side h2 {
+  margin-right: 44px;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.st-lead {
+  margin-top: 6px;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.st-nums {
+  display: flex;
+  gap: 32px;
+  margin-top: 18px;
+}
+.st-nums div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.st-nums dt {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.9375rem;
+}
+.st-nums dd {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.st-delta {
+  margin-top: 8px;
+  color: hsl(var(--primary));
+  font-weight: 500;
+}
+.st-side section {
+  width: 100%;
+  margin-top: 22px;
+}
+.st-side h3,
+.st-came h3 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.st-top {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+a.st-top:hover {
+  border-color: hsl(var(--foreground) / 0.25);
+  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.08);
+}
+.st-top-title {
+  display: block;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.st-meter {
+  display: block;
+  height: 6px;
+  margin: 12px 0 6px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: hsl(var(--muted));
+}
+.st-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: hsl(var(--primary));
+}
+.st-top-meta {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+.st-posts {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-posts li {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  padding: 6px 0;
+}
+.st-posts time {
+  color: hsl(var(--muted-foreground));
+}
+.st-posts a {
+  line-height: 1.5;
+  transition: color 0.2s;
+}
+.st-posts a:hover {
+  color: hsl(var(--primary));
+}
+.st-guests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 6px;
+  margin: 0 -6px;
+  padding: 0;
+  list-style: none;
+}
+.st-guests button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 4px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  transition: background-color 0.2s;
+}
+.st-guests button:hover {
+  background: hsl(var(--muted));
+}
+.st-guests svg {
+  width: 64px;
+  height: 64px;
+}
+.st-guests span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.st-note {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: hsl(var(--muted));
+}
+.st-note figcaption {
+  margin-top: 4px;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+}
+.st-since {
+  margin-top: 18px;
+  color: hsl(var(--muted-foreground));
+}
+.st-visit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: hsl(var(--primary));
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.st-since + .st-btn {
+  margin-top: 10px;
+}
+.st-share {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 24px;
+}
+.st-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: hsl(var(--muted));
+}
+.st-seg button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  color: hsl(var(--muted-foreground));
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+.st-seg button[aria-pressed='true'] {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-weight: 500;
+}
+.st-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.st-msg {
+  min-height: 1.5em;
+  margin-top: 8px;
+  color: hsl(var(--muted-foreground));
+}
+
+@container (max-width: 519.98px) {
+  .st-map {
+    aspect-ratio: 520 / 215;
+  }
+  .st-sheet {
+    aspect-ratio: 710 / 2178;
+  }
+  .fs-wall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+  .ap-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ap-side {
+    padding-inline-end: 0;
+  }
+}
+@media (max-width: 768px) {
+  .st-dialog .st-body,
+  .st-dialog[data-kind='month'] .st-body,
+  .st-dialog[data-shape='wide'] .st-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    /* the close button sits above the picture */
+    padding: 60px 16px 16px;
+  }
+  .st-dialog[data-kind='month'] .st-body {
+    grid-template-rows: none;
+  }
+  .st-dialog[data-kind='month'] .st-side {
+    grid-row: auto;
+  }
+  .st-strip .tick {
+    font-size: 11.5px;
+  }
+  .st-card > svg {
+    width: 100%;
+    height: auto;
+  }
+  .st-share {
+    margin-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamps *,
+  .stamps *::before,
+  .stamps *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

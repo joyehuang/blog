@@ -2,14 +2,16 @@
  * Share cards: one big stamp per friend. The picture is the month they came,
  * and every visitor of that exact day is drawn in it.
  */
-import { fit, INK_DIM, INK_TEXT, mix, n1, nextId, nf, perf, svg, text, wid } from './draw'
-import { INK, INK_FILTER, mark, MARK_CSS } from './marks'
+import { fit, INK_DIM, INK_TEXT, mix, n1, nextId, nf, PAPER, perf, svg, text, wid } from './draw'
+import { INK, INK_FILTER, mark, MARK_CSS, NIGHT_VARS } from './marks'
 import { drawScene, SCENES } from './scenes'
 import type { DayRow, Friend, SceneOpts, StampsData } from './types'
 
 const BOLD = 'font-weight="700"'
 const FG = `fill="${INK_TEXT}"`
 const DIM = `fill="${INK_DIM}"`
+/** Behind every night card; the day cards take a colour from their picture. */
+const NIGHT_DEEP = '#0c0f24'
 export const CARD_SIZE = { tall: [1080, 1440], wide: [1200, 630] } as const
 
 /** Break text at `w` ems; CJK anywhere, latin at words, never before punctuation. */
@@ -46,7 +48,7 @@ export function createCards(data: StampsData) {
       : `画里的 ${nf(n)} ${scene.word}，就是那天来过的 ${nf(n)} 位访客。`
   }
 
-  const picture = (f: Friend, W: number, H: number, wide: boolean) => {
+  const picture = (f: Friend, W: number, H: number, wide: boolean, dark: boolean) => {
     const { key, n } = dayOf(f)
     const month = key.slice(5)
     const density = Math.max(0.8, Math.min(1.9, Math.sqrt((W * H * 0.7) / n) / 26))
@@ -57,6 +59,7 @@ export function createCards(data: StampsData) {
       n,
       hero: f,
       card: true,
+      night: dark,
       k: key === 'solo' ? 1 : density * (boost[month] ?? 1),
       salt: f.i * 97,
       hx: W * 0.5,
@@ -91,27 +94,23 @@ export function createCards(data: StampsData) {
       ? `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="190 160 900 900" overflow="visible">${data.jojo}</svg>`
       : ''
 
-  const body = (f: Friend, tall: boolean, filter: string) => {
+  const body = (f: Friend, tall: boolean, filter: string, dark: boolean) => {
     const { scene } = dayOf(f)
+    const deep = dark ? NIGHT_DEEP : scene.deep
+    const tx = dark ? '#fff' : scene.tx
     const postmark = (x: number, y: number, s: number) =>
       `<g class="pm" style="--ink:${INK[f.ink]}"><g transform="translate(${x} ${y}) rotate(-13) scale(${s})"><g class="ink" filter="url(#${filter})">${mark(f)}</g></g></g>`
     const title = (x: number, y: number, s: number) =>
-      text(x, y, s, 'Joye Blog', `${BOLD} fill="${scene.tx}"`) +
-      text(
-        x,
-        y + s * 1.25,
-        s * 0.78,
-        `第 ${f.i + 1} 位朋友`,
-        `font-weight="500" fill="${scene.tx}"`
-      )
+      text(x, y, s, 'Joye Blog', `${BOLD} fill="${tx}"`) +
+      text(x, y + s * 1.25, s * 0.78, `第 ${f.i + 1} 位朋友`, `font-weight="500" fill="${tx}"`)
     const date = `${f.since.replaceAll('-', '.')} 抵达。`
     const intro = f.intro || '刚刚抵达'
     if (tall) {
       const footer = date + story(f)
       return (
-        `<rect width="1080" height="1440" fill="${scene.deep}"/><rect x="40" y="40" width="1000" height="1360" fill="#fff"/>` +
-        perf(40, 40, 1000, 1360, 1, 1, scene.deep, 40, 13) +
-        `<g transform="translate(88 88) scale(2.2)">${picture(f, 411, 418, false)}</g>` +
+        `<rect width="1080" height="1440" fill="${deep}"/><rect x="40" y="40" width="1000" height="1360" fill="${PAPER}"/>` +
+        perf(40, 40, 1000, 1360, 1, 1, deep, 40, 13) +
+        `<g transform="translate(88 88) scale(2.2)">${picture(f, 411, 418, false, dark)}</g>` +
         title(122, 152, 40) +
         text(90, 1118, fit(f.name, 600, 100), f.name, `${BOLD} ${FG} letter-spacing="-1"`) +
         lines(92, 1176, 34, 46, wrap(intro, 21), DIM) +
@@ -125,9 +124,9 @@ export function createCards(data: StampsData) {
     const probe = wrap(intro, 16, 9)
     const small = probe.length > 2 || (probe.length === 2 && wid(probe[1]) < 4)
     return (
-      `<rect width="1200" height="630" fill="${scene.deep}"/><rect x="24" y="23" width="1152" height="584" fill="#fff"/>` +
-      perf(24, 23, 1152, 584, 1, 1, scene.deep, 32, 10) +
-      `<g transform="translate(58 57) scale(1.72)">${picture(f, 366, 300, true)}</g>` +
+      `<rect width="1200" height="630" fill="${deep}"/><rect x="24" y="23" width="1152" height="584" fill="${PAPER}"/>` +
+      perf(24, 23, 1152, 584, 1, 1, deep, 32, 10) +
+      `<g transform="translate(58 57) scale(1.72)">${picture(f, 366, 300, true, dark)}</g>` +
       title(82, 102, 29) +
       text(726, 128, fit(f.name, 400, 66), f.name, `${BOLD} ${FG} letter-spacing="-.5"`) +
       (small
@@ -143,7 +142,7 @@ export function createCards(data: StampsData) {
   }
 
   /** `font` is a data: URL; exported images cannot load the page's web font. */
-  const cardSvg = (f: Friend, tall: boolean, font?: string) => {
+  const cardSvg = (f: Friend, tall: boolean, dark: boolean, font?: string) => {
     const [w, h] = CARD_SIZE[tall ? 'tall' : 'wide']
     const filter = nextId('ink')
     const face = font ? `@font-face{font-family:Satoshi;src:url(${font});font-weight:300 900}` : ''
@@ -151,8 +150,8 @@ export function createCards(data: StampsData) {
     return svg(
       w,
       h,
-      `<defs>${INK_FILTER(filter)}</defs>${css}${body(f, tall, filter)}`,
-      `width="${n1(w)}" height="${n1(h)}" font-family="Satoshi, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif"`
+      `<defs>${INK_FILTER(filter)}</defs>${css}${body(f, tall, filter, dark)}`,
+      `width="${n1(w)}" height="${n1(h)}"${dark ? ` style="${NIGHT_VARS}"` : ''} font-family="Satoshi, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif"`
     )
   }
   return { cardSvg, story }

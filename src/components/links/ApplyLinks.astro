@@ -1,0 +1,96 @@
+---
+/** Applying for a friend link: copy this site's details, then fill in and stamp yours. */
+import config from 'virtual:config'
+
+const tips = config.integ.links.applyTip
+const all = tips.map(({ name, val }) => `${name}: ${val}`).join('\n')
+---
+
+<div class='ap not-prose'>
+  <h3>
+    1. 先在你的站点加上本站
+    <button type='button' class='ap-all' data-copy={all}>复制全部</button>
+  </h3>
+  <ul class='ap-info'>
+    {
+      tips.map(({ name, val }) => (
+        <li>
+          <button type='button' data-copy={val} aria-label={`复制 ${name}：${val}`}>
+            <span>{name}</span>
+            <b>{val}</b>
+            <svg
+              viewBox='0 0 20 20'
+              fill='none'
+              stroke='currentColor'
+              stroke-width='1.5'
+              aria-hidden='true'
+            >
+              <rect x='7' y='7' width='10' height='10' rx='2' />
+              <path d='M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2' />
+            </svg>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <form class='ap-form' data-st='apply'>
+    <div>
+      <h3>2. 盖上你的邮戳</h3>
+      <div class='ap-fields'>
+        <label
+          >名字<input
+            name='name'
+            maxlength='40'
+            required
+            autocomplete='off'
+            placeholder='阿树的博客'
+          /></label
+        >
+        <label
+          >网址<input
+            name='link'
+            maxlength='200'
+            required
+            inputmode='url'
+            autocomplete='off'
+            placeholder='https://ashu.blog'
+          /></label
+        >
+        <label
+          >一句话介绍<input
+            name='desc'
+            maxlength='120'
+            required
+            autocomplete='off'
+            placeholder='慢慢写，也算数'
+          /></label
+        >
+        <label
+          >头像图片地址<input
+            name='avatar'
+            maxlength='400'
+            required
+            inputmode='url'
+            autocomplete='off'
+            placeholder='https://ashu.blog/avatar.png'
+          /></label
+        >
+        <button class='st-btn st-btn-main'>盖章，写进评论框</button>
+        <p class='ap-note'>
+          内容会出现在下面的评论框里，你确认后再提交。站点要能正常打开，内容不违反国家法律。
+        </p>
+      </div>
+    </div>
+    <div class='ap-side'>
+      <div class='ap-preview' data-ap='preview'>
+        <span class='fs-stamp'>
+          <span class='fs-paper'><span class='fs-face' data-ap='face'></span></span>
+        </span>
+        <span class='fs-name' data-ap='name'>你的名字</span>
+        <span class='fs-mark empty' data-ap='mark'></span>
+      </div>
+      <button type='button' class='st-btn' data-ap='card'>看我的分享卡</button>
+    </div>
+  </form>
+</div>

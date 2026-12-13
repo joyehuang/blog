@@ -27,6 +27,8 @@ export interface Friend {
   /** 0-based order of arrival */
   i: number
   name: string
+  /** Joye's nickname for them, shown on the wall instead of the name */
+  label?: string
   url: string
   host: string
   intro: string
@@ -81,6 +83,8 @@ export interface SceneOpts {
   k?: number
   salt?: number
   card?: boolean
+  /** Draw the night edition */
+  night?: boolean
   /** Horizon, as a share of the height */
   hz?: number
   hero?: Friend
@@ -105,6 +109,8 @@ export interface Scene {
   rot?: number
   sort?: 'size'
   city?: 1
+  /** Night edition: how far colours sink (1 for a daytime scene), what lights up, how far down the stars go */
+  night?: { k?: number; lit?: Record<string, string>; stars?: number }
   bg: (W: number, H: number, r: Rng, o: SceneOpts) => string
   zone?: (W: number, H: number, o: SceneOpts) => Partial<Zone>
   size?: (p: Spot, z: Zone, r: Rng) => number

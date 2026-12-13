@@ -1,8 +1,11 @@
 /** Small SVG string helpers shared by the stamp pictures. */
 import type { Rng } from './types'
 
-export const INK_TEXT = '#23285c'
-export const INK_DIM = '#565c86'
+// Paper and ink follow the theme: the variables are set for `.dark` in StampStyles.astro
+// and on the root of a night share card; without them the day colours apply.
+export const PAPER = 'var(--st-paper, #fff)'
+export const INK_TEXT = 'var(--st-ink, #23285c)'
+export const INK_DIM = 'var(--st-dim, #565c86)'
 
 let uid = 0
 export const nextId = (prefix: string) => `st-${prefix}${uid++}`
@@ -103,3 +106,32 @@ export const perf = (
     for (let i = 0; i <= nx * cols; i++) if (i % nx) hole(x0 + (i * w) / nx, y0 + r * h)
   return `<g fill="${fill}">${o}</g>`
 }
+
+/** Outline of a stamp torn from its sheet: half-round bites along all four sides. */
+export const stampPath = (w: number, h: number, R = 3.6, step = 11.6) => {
+  const side = (length: number, ux: number, uy: number) => {
+    const n = Math.round(length / step)
+    const tooth = length / n - 2 * R
+    const go = (d: number) => `l${+(ux * d).toFixed(2)} ${+(uy * d).toFixed(2)}`
+    const bite = `a${R} ${R} 0 0 0 ${ux * 2 * R} ${uy * 2 * R}`
+    return go(tooth / 2) + Array(n).fill(bite).join(go(tooth)) + go(tooth / 2)
+  }
+  return `M0 0${side(w, 1, 0)}${side(h, 0, 1)}${side(w, -1, 0)}${side(h, 0, -1)}Z`
+}
+
+const rgb = (hex: string) => {
+  const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1)
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16))
+}
+const MOONLIGHT = [0.3, 0.36, 0.6]
+const DEEP = [9, 11, 28]
+/**
+ * Moonlight for a daytime drawing: every colour sinks towards blue by `k`.
+ * `lit` swaps colours that shine at night instead (sun to moon, dark windows to lamps).
+ */
+export const night = (art: string, k = 1, lit: Record<string, string> = {}) =>
+  art.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi, (hex) => {
+    if (lit[hex]) return lit[hex]
+    const c = rgb(hex).map((v, i) => Math.round(mix(v, v * MOONLIGHT[i] + DEEP[i], k)))
+    return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`
+  })

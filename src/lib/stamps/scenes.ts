@@ -3,8 +3,8 @@
  * thing is PER visitors, placed left to right on the day they came; on a
  * friend's card one thing is one visitor of that single day.
  */
-import { at, cloud, dots, fillSky, hill, mix, n1, pickc, pine, rng } from './draw'
-import { INK, motif } from './marks'
+import { at, cloud, dots, fillSky, hill, mix, n1, night, PAPER, pickc, pine, rng } from './draw'
+import { DAY_INK, INK, motif } from './marks'
 import type { Friend, KeepOut, Rng, Scene, SceneOpts, SiteStats, Spot, Zone } from './types'
 
 export const PER = 20
@@ -78,11 +78,13 @@ function scatter(n: number, r: Rng, z: Zone, xs: number[] | null, ex: KeepOut[] 
   }
   return P
 }
-const badge = (f: Friend, x: number, y: number, s: number, bg = '#fff') =>
-  `<g transform="translate(${n1(x)} ${n1(y)}) scale(${s})"><circle r="27" fill="${bg}"/><g class="vs" style="--c:${INK[f.ink]};stroke-width:2.400">${motif(f, 0.92)}</g></g>`
+/** `lamp` is the colour behind the motif when it glows in both themes. */
+const badge = (f: Friend, x: number, y: number, s: number, lamp?: string) =>
+  `<g transform="translate(${n1(x)} ${n1(y)}) scale(${s})"${lamp ? ` style="--st-paper:${lamp}"` : ''}><circle r="27" fill="${PAPER}"/><g class="vs" style="--c:${lamp ? DAY_INK[f.ink] : INK[f.ink]};stroke-width:2.400">${motif(f, 0.92)}</g></g>`
 
 export const SCENES: Record<string, Scene> = {
   '2026-01': {
+    night: { k: 0.45 },
     word: '',
     deep: '#2a3070',
     tx: '#fff',
@@ -98,6 +100,7 @@ export const SCENES: Record<string, Scene> = {
     fg: (W, H, r) => dots(60, W, H, r, '#fff', 0.8, 1.9)
   },
   '2026-02': {
+    night: { lit: { '#fff3d8': '#f6efd2', '#fff0cf': '#aab0d8' }, stars: 0.42 },
     word: '个走来的人',
     deep: '#5a8fc4',
     tx: '#2d3272',
@@ -117,6 +120,7 @@ export const SCENES: Record<string, Scene> = {
       `<path d="M-2 0-26 5-25 7 2 0Z" fill="#2d3272" opacity=".18"/>${person(r, p.i % 2 ? '#2d3272' : '#fe6a4a')}`
   },
   '2026-03': {
+    night: { lit: { '#dff5ee': '#ffd98a' } },
     word: '把雨伞',
     deep: '#14806a',
     tx: '#0b4a40',
@@ -151,6 +155,7 @@ export const SCENES: Record<string, Scene> = {
       `<g stroke="#fff" stroke-width="1" opacity=".6" stroke-linecap="round">${Array.from({ length: 70 }, () => `<path d="M${n1(r() * W)} ${n1(r() * H)}l-3.500 11"/>`).join('')}</g>`
   },
   '2026-04': {
+    night: { stars: 0.6 },
     word: '只风筝',
     deep: '#2f7fc2',
     tx: '#12365f',
@@ -175,6 +180,10 @@ export const SCENES: Record<string, Scene> = {
       `<path d="M${x} ${y + 50}Q${x - 8} ${H * 0.8} ${x - 46} ${H * 0.9}" fill="none" stroke="#fff" stroke-width="1.200"/><g transform="translate(${x} ${y}) rotate(12)"><path d="M0 58C14 70-10 80 4 94S-6 112 4 124" fill="none" stroke="#fe6a4a" stroke-width="3"/><path d="M-5 74l12 6v-9ZM-4 96l12 5v-9Z" fill="#ffbf3c"/><path d="M0-58 46-4 0 60-46-4Z" fill="#fe6a4a"/><path d="M0-58 46-4H0ZM0 60-46-4H0Z" fill="#ffbf3c"/></g>${badge(f, x + 1, y - 2, 0.95)}`
   },
   '2026-05': {
+    night: {
+      lit: { '#fe8a5f': '#f6efd2', '#ffc748': '#222a63', '#fff1c9': '#6f70aa' },
+      stars: 0.26
+    },
     word: '朵郁金香',
     deep: '#d98a1c',
     tx: '#4b3300',
@@ -213,6 +222,7 @@ export const SCENES: Record<string, Scene> = {
       `<g transform="translate(${x} ${y + 64})"><path d="M0 60V-30" stroke="#1f7a4d" stroke-width="7"/><path d="M0 46C-30 40-38 14-38-2-16 6 0 22 0 46ZM0 50C28 44 34 24 34 10 14 16 0 28 0 50Z" fill="#2f9a5f"/><path d="M-46-118-20-92 0-128 20-92 46-118V-70A46 46 0 0 1-46-70Z" fill="#fe6a4a"/><path d="M-20-92 0-128 20-92 18-30H-18Z" fill="#ff9179"/></g>${badge(f, x, y - 8, 0.95)}`
   },
   '2026-06': {
+    night: { lit: { '#ffbf3c': '#f6efd2' }, stars: 0.5 },
     word: '个热气球',
     deep: '#1c8ba3',
     tx: '#0a3e4e',
@@ -240,6 +250,7 @@ export const SCENES: Record<string, Scene> = {
       `<g transform="translate(${x} ${y + 26}) scale(5)">${balloon('#fe6a4a', '#ff9179', '#5b3522')}<path d="M-10-8.500C-10-6-8.500-4-6.500-2H6.500C8.500-4 10-6 10-8.500Z" fill="#2d3272" opacity=".0"/></g>${badge(f, x, y - 18, 0.98)}`
   },
   '2026-07': {
+    night: {},
     word: '把阳伞',
     deep: '#d8492f',
     tx: '#fff',
@@ -282,6 +293,7 @@ export const SCENES: Record<string, Scene> = {
       `<g transform="translate(${x} ${y}) rotate(11)">${parasol(56, '#fff', INK[f.ink])}</g>${badge(f, x, y, 1.02)}`
   },
   '2026-08': {
+    night: { k: 0.15 },
     word: '颗流星',
     deep: '#3b2f86',
     tx: '#fff',
@@ -305,6 +317,7 @@ export const SCENES: Record<string, Scene> = {
       `<path d="M${x - 20} ${y + 20}L${W + 10} ${y - 110}V${y - 72}L${x + 14} ${y + 26}Z" fill="#ffe9a8" opacity=".38"/><path d="M${x - 10} ${y - 20}L${W + 10} ${y - 98}V${y - 86}L${x + 20} ${y + 12}Z" fill="#fff" opacity=".55"/><circle cx="${x}" cy="${y}" r="46" fill="#ffe9a8" opacity=".3"/><circle cx="${x}" cy="${y}" r="37" fill="#ffe9a8"/>${badge(f, x, y, 1.08)}`
   },
   '2026-09': {
+    night: { k: 0 },
     word: '盏天灯',
     deep: '#0f4c5e',
     tx: '#fff',
@@ -337,6 +350,7 @@ export const SCENES: Record<string, Scene> = {
       `<circle cx="${x}" cy="${y}" r="78" fill="#ffb347" opacity=".2"/><g transform="translate(${x} ${y + 8}) scale(7)"><path d="M-6.500-8.500Q0-11.500 6.500-8.500L7.600 5Q0 7.600-7.600 5Z" fill="#ff9b4a"/><path d="M-2.500-9.800Q0-10.200 2.500-9.800L3 6.200Q0 6.700-3 6.200Z" fill="#ffc678"/><path d="M-7.600 5Q0 7.600 7.600 5L7 7Q0 9.600-7 7Z" fill="#c8481c"/></g>${badge(f, x, y - 6, 1, '#fff6dc')}`
   },
   '2026-10': {
+    night: { k: 0.3 },
     word: '位观众',
     deep: '#a8430f',
     tx: '#fff3df',
@@ -359,7 +373,7 @@ export const SCENES: Record<string, Scene> = {
                 return `<path d="M${n1(x - 6)} ${n1(y)}h12l-6 12Z" fill="${BR[i % 6]}"/>`
               }
             ).join('')}`) +
-        `<g transform="translate(${sx} ${sy}) scale(${k})"><rect x="-64" y="-33" width="128" height="74" rx="5" fill="#2b1330"/><rect x="-58" y="-27" width="116" height="62" rx="2" fill="${o.card ? '#fff' : '#2d3272'}"/>${o.card ? '' : '<path d="M-40-14-28-5-40 4M-22 6H-6" stroke="#7fe3c4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18-15h24v10a12 12 0 0 1-24 0ZM18-12h-7c0 8 3 11 8 12M42-12h7c0 8-3 11-8 12" fill="#ffbf3c" stroke="#ffbf3c" stroke-width="2.400" fill-opacity="1"/><path d="M30 5v9M21 18h18" stroke="#ffbf3c" stroke-width="5"/>'}<path d="M-84 50H84L96 62H-96Z" fill="#7a2c12"/><path d="M-96 62H96V68H-96Z" fill="#4a1809"/></g>`
+        `<g transform="translate(${sx} ${sy}) scale(${k})"><rect x="-64" y="-33" width="128" height="74" rx="5" fill="#2b1330"/><rect x="-58" y="-27" width="116" height="62" rx="2" fill="${o.card ? PAPER : '#2d3272'}"/>${o.card ? '' : '<path d="M-40-14-28-5-40 4M-22 6H-6" stroke="#7fe3c4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18-15h24v10a12 12 0 0 1-24 0ZM18-12h-7c0 8 3 11 8 12M42-12h7c0 8-3 11-8 12" fill="#ffbf3c" stroke="#ffbf3c" stroke-width="2.400" fill-opacity="1"/><path d="M30 5v9M21 18h18" stroke="#ffbf3c" stroke-width="5"/>'}<path d="M-84 50H84L96 62H-96Z" fill="#7a2c12"/><path d="M-96 62H96V68H-96Z" fill="#4a1809"/></g>`
       )
     },
     zone: (W, H, o) => ({ y0: H * (o.hz ?? 0) + (o.card ? 12 : 12), y1: H * 0.975 }),
@@ -370,6 +384,7 @@ export const SCENES: Record<string, Scene> = {
       `<g transform="translate(${o.sx ?? 0} ${(o.sy ?? 0) + 4 * (o.sk ?? 1)}) scale(${(o.sk ?? 1) * 1.05})"><g class="vs" style="--c:${INK[f.ink]};stroke-width:2.200">${motif(f, 1.16)}</g></g>`
   },
   '2026-11': {
+    night: { k: 0.4 },
     word: '扇亮着的窗',
     deep: '#33475f',
     tx: '#fff',
@@ -387,6 +402,7 @@ export const SCENES: Record<string, Scene> = {
       `<g fill="#e9eff6" opacity=".34"><rect x="-10" y="${H * 0.5}" width="${W * 0.55}" height="9" rx="4.500"/><rect x="${W * 0.5}" y="${H * 0.64}" width="${W * 0.6}" height="10" rx="5"/><rect x="${W * 0.1}" y="${H * 0.8}" width="${W * 0.5}" height="8" rx="4"/></g>`
   },
   '2026-12': {
+    night: { k: 0.5 },
     word: '位溜冰的人',
     deep: '#2c2f7a',
     tx: '#fff',
@@ -427,7 +443,7 @@ export const SCENES: Record<string, Scene> = {
       skater(r, pickc(r, ['#fe6a4a', '#2d3272', '#14806a', '#d8304f', '#7446b8', '#ffbf3c'])),
     fg: (W, H, r) => dots(46, W, H, r, '#fff', 0.7, 1.8),
     hero: (f, x, y) =>
-      `<ellipse cx="${x}" cy="${y}" rx="66" ry="50" fill="#d9ecfc"/><ellipse cx="${x}" cy="${y}" rx="66" ry="50" fill="none" stroke="#fff" stroke-width="3.500"/><ellipse cx="${x}" cy="${y}" rx="59" ry="44" fill="none" stroke="#fff" stroke-width="1.500"/><g transform="translate(${x} ${y}) scale(1.75 1.45)"><g class="vs" style="--c:#fff;stroke-width:3.400" transform="translate(.7 1.100)">${motif(f, 0.92)}</g><g class="vs" style="--c:${INK[f.ink]};stroke-width:2">${motif(f, 0.92)}</g></g>`
+      `<ellipse cx="${x}" cy="${y}" rx="66" ry="50" fill="#d9ecfc"/><ellipse cx="${x}" cy="${y}" rx="66" ry="50" fill="none" stroke="#fff" stroke-width="3.500"/><ellipse cx="${x}" cy="${y}" rx="59" ry="44" fill="none" stroke="#fff" stroke-width="1.500"/><g transform="translate(${x} ${y}) scale(1.75 1.45)"><g class="vs" style="--c:#fff;stroke-width:3.400" transform="translate(.7 1.100)">${motif(f, 0.92)}</g><g class="vs" style="--c:${DAY_INK[f.ink]};stroke-width:2">${motif(f, 0.92)}</g></g>`
   }
 }
 // before analytics existed there is nobody to count, so the first friend walks in alone
@@ -521,7 +537,12 @@ export function drawScene(key: string, days: number[] | null, o: SceneOpts = {})
   o.hz ??= c.hz
   const n = days ? days.length : (o.n ?? 0)
   const nd = daysIn(key === 'solo' ? '2025-11' : key)
+  const dark = o.night ? { k: 1, ...c.night } : null
   let body = c.bg(W, H, r, o)
+  if (dark) {
+    body = night(body, dark.k, dark.lit)
+    if (dark.stars) body += dots(W / 11, W, H * dark.stars, rng(91), '#fff', 0.4, 1.1)
+  }
   let units = ''
   let lines = ''
   if (n && (c.u || c.city)) {
@@ -558,6 +579,11 @@ export function drawScene(key: string, days: number[] | null, o: SceneOpts = {})
         .map(([d, a]) => `<g class="d" data-n="${d}" style="--d:${d}">${a.join('')}</g>`)
         .join('')
     } else units = `<g class="u">${P.map(draw).join('')}</g>`
+  }
+  // what stands for visitors keeps its colour, only a little dimmer than by day
+  if (dark?.k === 1) {
+    units = night(units, 0.2)
+    lines = night(lines, 0.5)
   }
   const hero = o.hero && c.hero ? c.hero(o.hero, o.hx ?? W / 2, o.hy ?? H / 2, W, H, o) : ''
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}${lines}${units}${hero}${c.fg ? c.fg(W, H, r) : ''}</svg>`

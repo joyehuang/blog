@@ -2,16 +2,23 @@
  * Friend postmarks: every friend gets their own motif, frame and ink colour.
  * Pure string builders, so they run in the browser and at build time.
  */
-import { esc, fit, nextId } from './draw'
+import { esc, fit, nextId, PAPER } from './draw'
 import type { Friend, Ink } from './types'
 
-export const INK: Record<Ink, string> = {
+/** Ink on white, for pictures that stay light in both themes. */
+export const DAY_INK: Record<Ink, string> = {
   blue: '#1f6fb5',
   red: '#d63f27',
   violet: '#7446b8',
   green: '#11806a',
   black: '#2d3272'
 }
+/** Ink that follows the paper: brighter on night paper. */
+export const INK = Object.fromEntries(
+  Object.entries(DAY_INK).map(([name, hex]) => [name, `var(--ink-${name}, ${hex})`])
+) as Record<Ink, string>
+export const NIGHT_VARS =
+  '--st-paper:#20243b;--st-ink:#eceffc;--st-dim:#a3abcf;--ink-blue:#82c4f7;--ink-red:#ff957f;--ink-violet:#c4a6f5;--ink-green:#74d6b8;--ink-black:#c5ccf0'
 
 /** Pixel-art rows to rects ('#' = filled). */
 const px = (rows: string[], s = 4.4) =>
@@ -30,7 +37,7 @@ const px = (rows: string[], s = 4.4) =>
 /** Hand-drawn motifs, each about 48 units wide and centred on the origin. */
 const MOTIFS: Record<string, string> = {
   moon: '<circle cy="-7" r="11"/><path d="M-22 11h44M-14 17h28M-7 23h14"/>',
-  bear: '<circle cx="-13" cy="-11" r="6"/><circle cx="13" cy="-11" r="6"/><circle cy="3" r="17" fill="#fff"/><g class="f"><circle cx="-6" cy="0" r="2"/><circle cx="6" cy="0" r="2"/><circle cy="8" r="2.6"/></g><ellipse cy="9" rx="8" ry="5.5"/>',
+  bear: `<circle cx="-13" cy="-11" r="6"/><circle cx="13" cy="-11" r="6"/><circle cy="3" r="17" fill="${PAPER}"/><g class="f"><circle cx="-6" cy="0" r="2"/><circle cx="6" cy="0" r="2"/><circle cy="8" r="2.6"/></g><ellipse cy="9" rx="8" ry="5.5"/>`,
   moss: '<path d="M0 22V-4M-13 22V6M13 22V4M-22 22h44"/><g class="f"><circle cy="-15" r="4"/><circle cx="-7" cy="-10" r="4"/><circle cx="7" cy="-10" r="4"/><circle cx="-4" cy="-3" r="4"/><circle cx="4" cy="-3" r="4"/><circle cx="-13" cy="4" r="3"/><circle cx="13" cy="2" r="3"/></g>',
   blocks:
     '<path d="M-20 4H0V22H-20ZM0 4H20V22H0ZM-10-14H10V4H-10Z"/><path d="M-14 13h8M6 13h8M-4-5h8"/>',
@@ -38,7 +45,7 @@ const MOTIFS: Record<string, string> = {
   lime: '<circle r="20"/><circle r="15"/><path d="M0 0V-15M0 0 13-7.500M0 0 13 7.500M0 0V15M0 0-13 7.500M0 0-13-7.500"/>',
   crown:
     '<path d="M-19 12-22-10-10 0 0-17 10 0 22-10 19 12ZM-19 19H19"/><g class="f"><circle cx="-22" cy="-13" r="2.500"/><circle cy="-20" r="2.500"/><circle cx="22" cy="-13" r="2.500"/></g>',
-  ears: '<circle cx="-17" cy="-9" r="9"/><circle cx="17" cy="-9" r="9"/><rect x="-18" y="-9" width="36" height="27" rx="5" fill="#fff"/><circle cy="5" r="8.500"/><circle class="f" cy="5" r="3"/><path d="M-6-9V-13H6V-9"/>',
+  ears: `<circle cx="-17" cy="-9" r="9"/><circle cx="17" cy="-9" r="9"/><rect x="-18" y="-9" width="36" height="27" rx="5" fill="${PAPER}"/><circle cy="5" r="8.500"/><circle class="f" cy="5" r="3"/><path d="M-6-9V-13H6V-9"/>`,
   cv: '<path d="M-15-21H7L16-12V21H-15ZM7-21V-12H16"/><circle cx="-6" cy="-9" r="4"/><path d="M-9 2H9M-9 8H9M-9 14H3"/>',
   sprout:
     '<path d="M0 20V-3M0 3C-4-10-17-11-21-11-21 0-11 5 0 3M0-3C4-17 16-20 21-20 21-8 12-1 0-3M-16 20H16"/>',
@@ -65,12 +72,10 @@ const MOTIFS: Record<string, string> = {
     '<path d="M-14-21H14M-14 21H14M-11-21C-11-8-2-5-2 0-2 5-11 8-11 21M11-21C11-8 2-5 2 0 2 5 11 8 11 21"/><path class="f" d="M-7 18C-5 12 0 10 0 10 0 10 5 12 7 18ZM-5-11H5L0-5Z"/>',
   fish: '<path d="M-21 2C-12-12 7-12 15 2 7 16-12 16-21 2ZM14 2 23-7V11Z"/><circle class="f" cx="-11" cy="-1" r="2.200"/><path d="M-3-5C0 0 0 4-3 9M4-15V-23L11-25V-17"/>',
   leaf: '<path d="M0 23V3M0 7-17 12-13 2-22-6-10-8-7-20 0-12 7-20 10-8 22-6 13 2 17 12ZM0 5-13-5M0 5 13-5M0 5V-9"/>',
-  nodes:
-    '<path d="M0 0V-17M0 0 16-5M0 0 10 14M0 0-10 14M0 0-16-5"/><circle r="6" fill="#fff"/><g class="f"><circle cy="-18" r="4"/><circle cx="17" cy="-5" r="4"/><circle cx="11" cy="15" r="4"/><circle cx="-11" cy="15" r="4"/><circle cx="-17" cy="-5" r="4"/></g>',
+  nodes: `<path d="M0 0V-17M0 0 16-5M0 0 10 14M0 0-10 14M0 0-16-5"/><circle r="6" fill="${PAPER}"/><g class="f"><circle cy="-18" r="4"/><circle cx="17" cy="-5" r="4"/><circle cx="11" cy="15" r="4"/><circle cx="-11" cy="15" r="4"/><circle cx="-17" cy="-5" r="4"/></g>`,
   cloud:
     '<path d="M-14 4A8.500 8.500 0 0 1-13-13 12 12 0 0 1 10-14 9 9 0 0 1 14 4ZM-12 12H2M-4 19H14"/>',
-  dango:
-    '<path d="M0-24V24"/><g fill="#fff"><circle cy="-13" r="9"/><circle cy="3" r="9"/><circle cy="19" r="0"/></g><g class="f"><circle cx="-3" cy="-14" r="1.400"/><circle cx="3" cy="-14" r="1.400"/><circle cx="-3" cy="2" r="1.400"/><circle cx="3" cy="2" r="1.400"/></g>',
+  dango: `<path d="M0-24V24"/><g fill="${PAPER}"><circle cy="-13" r="9"/><circle cy="3" r="9"/><circle cy="19" r="0"/></g><g class="f"><circle cx="-3" cy="-14" r="1.400"/><circle cx="3" cy="-14" r="1.400"/><circle cx="-3" cy="2" r="1.400"/><circle cx="3" cy="2" r="1.400"/></g>`,
   bug: '<ellipse cy="4" rx="11" ry="15"/><path d="M0-11V19M-6-10a6 6 0 0 1 12 0M-4-16-9-22M4-16 9-22M-11 0-20-5M-11 6H-21M-10 12-19 18M11 0 20-5M11 6H21M10 12 19 18"/>',
   globe: '<circle r="20"/><ellipse rx="8.500" ry="20"/><path d="M-20 0H20M-17-10H17M-17 10H17"/>',
   dunes:
@@ -140,10 +145,9 @@ const FRAMES: string[] = [
 ]
 
 /** A postmark, radius about 33, opaque so it stays legible on a picture. */
-export const mark = (f: Friend) => {
-  const id = nextId('p')
+export const mark = (f: Friend, id = nextId('p')) => {
   const host = f.host.toUpperCase()
-  return `<g class="vs" style="--c:${INK[f.ink]};stroke-width:2">${FRAMES[f.i % 4].replace('/>', ' fill="#fff"/>')}<path id="${id}" fill="none" stroke="none" d="M-24.500 0A24.500 24.500 0 0 1 24.500 0"/><text font-size="${fit(host, 58, 6.8)}" font-weight="700"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(host)}</textPath></text><g transform="translate(0 -5)" style="stroke-width:2.600">${motif(f, 0.5)}</g><text y="15.500" text-anchor="middle" font-size="8.600" font-weight="800">${f.since.slice(5).replace('-', '.')}</text></g>`
+  return `<g class="vs" style="--c:${INK[f.ink]};stroke-width:2">${FRAMES[f.i % 4].replace('/>', ` fill="${PAPER}"/>`)}<path id="${id}" fill="none" stroke="none" d="M-24.500 0A24.500 24.500 0 0 1 24.500 0"/><text font-size="${fit(host, 58, 6.8)}" font-weight="700"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(host)}</textPath></text><g transform="translate(0 -5)" style="stroke-width:2.600">${motif(f, 0.5)}</g><text y="15.500" text-anchor="middle" font-size="8.600" font-weight="800">${f.since.slice(5).replace('-', '.')}</text></g>`
 }
 
 /** Rubber-stamp ink: speckled fill and a slightly wobbly edge. */

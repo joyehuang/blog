@@ -1,17 +1,17 @@
 /**
- * Where visitors come from, as a night map: a light in every country or region
- * that has visited, and one paper plane per PLANE visitors, on its way to
- * Melbourne. Land is drawn by hand without borders.
+ * Where visitors come from: a map of dots without borders or a frame, a light in
+ * every country or region that has visited, and one line per LINE visitors, all
+ * of them ending in Melbourne. Coastlines are drawn by hand; the dots hide how roughly.
  */
-import { at, esc, n1, nextId, rng } from './draw'
-import type { CountryRow, Rng } from './types'
+import { esc, n1, rng } from './draw'
+import type { CountryRow } from './types'
 
-/** Visitors per plane. */
-export const PLANE = 100
+/** Visitors per line. */
+export const LINE = 100
 /** West edge of the map: cuts through the Atlantic, so the Pacific stays whole. */
 const LON0 = -21
-const TOP = 79
-const BOTTOM = -54
+const TOP = 75
+const BOTTOM = -50
 const HOME: LonLat = [145, -37.8]
 
 type LonLat = [lon: number, lat: number]
@@ -57,17 +57,6 @@ const PLACE: Record<string, LonLat> = {
   CN:[108,33],US:[-98,39],JP:[138,36.5],SG:[104,1.3],HK:[114.2,22.3],AU:[134,-25],TW:[121,23.7],GB:[-1.5,52.8],KR:[127.8,36.5],DE:[10,51],CA:[-105,55],BR:[-52,-10],VN:[106.5,16],NL:[5.4,52.2],NZ:[172.5,-42],MY:[102.3,4],FR:[2.5,46.6],IN:[78.5,22],PL:[19.3,52],MX:[-102,23.5],ES:[-3.7,40],ID:[113,-1],AE:[54.3,23.8],SE:[15.5,62],ZA:[24,-29.5],DK:[9.4,56],BD:[90,24],CO:[-73,4],IT:[12.3,42.8],IE:[-8,53.3],PH:[121.5,16.5],ME:[19.3,42.7],NP:[84,28.2],TR:[34,39],GR:[22,39.3],TH:[101,15.5],IQ:[43.5,33],KH:[105,12.6],CL:[-71,-33],UA:[31.5,49],AR:[-65,-35],CH:[8.2,46.8],MO:[112.6,21.6],NG:[8,9.5],SA:[44.5,24],SC:[55.5,-4.6],EC:[-78.3,-1.5],LT:[24,55.3],PK:[69.5,30],PR:[-66.4,18.2],RO:[25,45.8],VE:[-66,7.5],FI:[26.5,63],KE:[37.8,0.5],BO:[-64.5,-16.7],CR:[-84,10],CZ:[15.5,49.8],RU:[90,62],AT:[14.3,47.5],BE:[4.5,50.6],BH:[50.5,26],CY:[33.2,35],DO:[-70.5,19],IL:[35,31.3],LA:[103,18.5],LU:[6.1,49.6],PT:[-8.2,39.6],GE:[43.8,42.2],GT:[-90.4,15.6],JM:[-77.3,18.1],PE:[-75,-9.5],SK:[19.5,48.7],UZ:[64,41.5],AL:[20,41.1],AZ:[47.7,40.4],BF:[-1.6,12.3],BN:[114.7,4.6],DM:[-61.3,15.4],ET:[39.5,8.8],GY:[-59,5],JO:[36.6,31],KW:[47.7,29.4],KZ:[67.5,48],MA:[-6.5,32],MK:[21.7,41.6],MU:[57.6,-20.2],NO:[9,61.5],PA:[-80,8.5],PY:[-58.3,-23.2],RS:[21,44.2],SR:[-56,4],TN:[9.5,34.3],TZ:[34.8,-6.3],UG:[32.4,1.3]
 }
 
-/** Plane colours for the biggest streams; everyone else flies white. */
-const COLOURS: Record<string, [string, string]> = {
-  CN: ['#ff8468', '#d8492f'],
-  US: ['#ffd36b', '#d99a1c'],
-  JP: ['#d9c4ff', '#9c7be0'],
-  SG: ['#8ff0d0', '#3fae8c'],
-  HK: ['#9fdcff', '#4a9fd6'],
-  AU: ['#ffb7c9', '#e0708f'],
-  TW: ['#c8f29a', '#7dbb45']
-}
-
 const NAMES: Record<string, string> = { CN: '中国', HK: '香港', TW: '台湾', MO: '澳门' }
 export const placeName = (code: string) => {
   if (NAMES[code]) return NAMES[code]
@@ -78,149 +67,115 @@ export const placeName = (code: string) => {
   }
 }
 
-/** Where the name sits relative to the light: dx, dy, anchor. */
+/** Names on the map, clear of the lines: offset from the light on a 760 wide map, and anchor. */
 const LABELS: Record<string, [dx: number, dy: number, anchor: string]> = {
-  CN: [-22, -44, 'middle'],
-  US: [26, -20, 'start'],
-  JP: [18, -8, 'start'],
-  SG: [-14, 18, 'end'],
-  HK: [-30, 10, 'end'],
-  AU: [-14, 2, 'end'],
-  TW: [16, 12, 'start']
+  CN: [-46, -24, 'end'],
+  US: [34, -20, 'start'],
+  JP: [20, -10, 'start'],
+  SG: [-34, 12, 'end'],
+  HK: [-50, 10, 'end']
 }
+/** How far apart a country's lines start, in degrees. */
+const SPREAD: Record<string, LonLat> = { CN: [17, 10], US: [20, 8], JP: [3.5, 4], AU: [10, 7] }
 
-export interface Plane {
-  /** Positions from take-off to where the plane is drawn, as CSS transforms */
-  frames: string[]
-  delay: number
+const bounds = (flat: number[]) => {
+  const lon = flat.filter((_, i) => i % 2 === 0)
+  const lat = flat.filter((_, i) => i % 2)
+  return [Math.min(...lon), Math.max(...lon), Math.min(...lat), Math.max(...lat)]
 }
+const inside = (flat: number[], x: number, y: number) => {
+  let hit = false
+  for (let i = 0, j = flat.length - 2; i < flat.length; j = i, i += 2) {
+    const [ax, ay, bx, by] = [flat[i], flat[i + 1], flat[j], flat[j + 1]]
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit
+  }
+  return hit
+}
+const COASTS = LAND.map((flat) => ({ flat, box: bounds(flat) }))
+const isLand = (lon: number, lat: number) =>
+  [lon, lon - 360].some(
+    (x) =>
+      !inside(CASPIAN, x, lat) &&
+      COASTS.some(
+        ({ flat, box }) =>
+          x > box[0] && x < box[1] && lat > box[2] && lat < box[3] && inside(flat, x, lat)
+      )
+  )
 
-export function worldMap(
-  W: number,
-  H: number,
-  countries: CountryRow[],
-  scale = 1
-): { svg: string; planes: Plane[] } {
+/** Miller projection: familiar shapes without a giant north. */
+const rise = (lat: number) => 1.25 * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 450))
+const fall = (y: number) => ((Math.atan(Math.exp(y / 1.25)) - Math.PI / 4) * 450) / Math.PI
+
+/**
+ * `W` is the width in drawing units and `unit` how many of them make one screen
+ * pixel, so names and lights keep their size on a phone.
+ */
+export function worldMap(W: number, unit: number, countries: CountryRow[]) {
+  const k = W / (2 * Math.PI)
+  const H = Math.round((rise(TOP) - rise(BOTTOM)) * k)
   const X = (lon: number) => ((((lon - LON0) % 360) + 360) % 360) * (W / 360)
-  const Y = (lat: number) => ((TOP - lat) / (TOP - BOTTOM)) * H
+  const Y = (lat: number) => (rise(TOP) - rise(lat)) * k
   const r = rng(26)
 
-  // Round every corner by drawing through edge midpoints.
-  const shape = (flat: number[]) => {
-    const base = flat[0]
-    const pts: LonLat[] = []
-    for (let i = 0; i < flat.length; i += 2) {
-      // keep one coastline on one side of the map edge
-      const x = X(base) + (flat[i] - base) * (W / 360)
-      pts.push([x, Y(flat[i + 1])])
-    }
-    const mid = (a: LonLat, b: LonLat) => `${n1((a[0] + b[0]) / 2)} ${n1((a[1] + b[1]) / 2)}`
-    return `M${mid(pts[pts.length - 1], pts[0])}${pts
-      .map((p, i) => `Q${n1(p[0])} ${n1(p[1])} ${mid(p, pts[(i + 1) % pts.length])}`)
-      .join('')}Z`
+  // one path of zero-length strokes: round caps turn each into a dot
+  const step = 6.6
+  let land = ''
+  for (let row = 0; row * step * 0.87 < H; row++) {
+    const y = step / 2 + row * step * 0.87
+    const lat = fall(rise(TOP) - y / k)
+    for (let x = row % 2 ? step : step / 2; x < W; x += step)
+      if (isLand(LON0 + (x / W) * 360, lat)) land += `M${n1(x)} ${n1(y)}h0`
   }
-  const land = LAND.map(shape).join('')
-  const sea = nextId('sea')
-  const glow = nextId('glow')
+
   const home: LonLat = [X(HOME[0]), Y(HOME[1])]
-
-  const back =
-    `<defs><linearGradient id="${sea}" x2="0" y2="1"><stop stop-color="#141a47"/><stop offset="1" stop-color="#2f4a9c"/></linearGradient>` +
-    `<radialGradient id="${glow}"><stop stop-color="#ffe7a3" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd36b" stop-opacity=".45"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient></defs>` +
-    `<rect width="${W}" height="${H}" fill="url(#${sea})"/>` +
-    waves(W, H, r) +
-    `<path d="${land}" transform="translate(0 ${4 * scale})" fill="#0f1440" opacity=".45"/>` +
-    `<path d="${land}" fill="#5563b8" stroke="#7d8ad8" stroke-width="${1.1 * scale}" stroke-linejoin="round"/>` +
-    `<path d="${shape(CASPIAN)}" fill="#1f2c70"/>`
-
-  const taken: LonLat[] = []
-  const planes: Plane[] = []
-  let streams = ''
+  let lines = ''
   let lights = ''
   let names = ''
-  countries.forEach(([code, visitors], index) => {
+  let runners = ''
+  let total = 0
+  countries.forEach(([code, visitors]) => {
     const place = PLACE[code]
     if (!place) return
     const a: LonLat = [X(place[0]), Y(place[1])]
-    const count = Math.round(visitors / PLANE)
-    const size = Math.min(13, 4.6 + Math.sqrt(visitors) / 9) * scale
-    lights += `<circle cx="${n1(a[0])}" cy="${n1(a[1])}" r="${n1(size)}" fill="url(#${glow})"/><circle cx="${n1(a[0])}" cy="${n1(a[1])}" r="${n1(1.7 * scale)}" fill="#fff6d6"/>`
-
+    const count = Math.round(visitors / LINE)
     // a gentle arc home, bowing away from the straight line
-    const dx = home[0] - a[0]
-    const dy = home[1] - a[1]
-    const bow = (Math.abs(dx) > Math.abs(dy) ? -0.2 : 0.12) * Math.sign(dx || 1)
-    const c: LonLat = [a[0] + dx / 2 - dy * bow, a[1] + dy / 2 + dx * bow]
-    const pos = (t: number): LonLat => [
-      (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * home[0],
-      (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * c[1] + t * t * home[1]
-    ]
-    const dir = (t: number) =>
-      Math.atan2(
-        2 * (1 - t) * (c[1] - a[1]) + 2 * t * (home[1] - c[1]),
-        2 * (1 - t) * (c[0] - a[0]) + 2 * t * (home[0] - c[0])
-      )
-    const spread = (9 + Math.sqrt(count) * 5.4) * scale
-    const far = code === 'AU' ? 0.5 : count > 100 ? 0.86 : 0.72
-    let group = ''
-    for (let i = 0; i < count; i++) {
-      let best: { p: LonLat; t: number; off: number } | null = null
-      let bestGap = -1
-      for (let tries = 0; tries < 22; tries++) {
-        const t = 0.02 + far * r() ** 1.55
-        // narrow at take-off, widest over the sea, closing in again near home
-        const off =
-          (r() + r() - 1) * spread * (0.35 + 0.95 * Math.sin(Math.PI * Math.min(1, t * 1.08)))
-        const [x, y] = pos(t)
-        const th = dir(t)
-        const p: LonLat = [x - Math.sin(th) * off, y + Math.cos(th) * off]
-        if (p[0] < 8 || p[0] > W - 8 || p[1] < 8) continue
-        let gap = Math.hypot(p[0] - home[0], p[1] - home[1]) < 26 * scale ? 0 : 1e9
-        for (const q of taken) gap = Math.min(gap, Math.hypot(q[0] - p[0], q[1] - p[1]))
-        if (gap > bestGap) {
-          bestGap = gap
-          best = { p, t, off }
-        }
-      }
-      if (!best) continue
-      taken.push(best.p)
-      const { t, off } = best
-      const steps = 6
-      planes.push({
-        delay: Math.round(index * 60 + (1 - t) * 700 + r() * 400),
-        frames: Array.from({ length: steps + 1 }, (_, s) => {
-          const at = (t * s) / steps
-          const [x, y] = pos(at)
-          const th = dir(at)
-          const o = (off * s) / steps
-          return `translate(${n1(x - Math.sin(th) * o)}px, ${n1(y + Math.cos(th) * o)}px) rotate(${n1((th * 180) / Math.PI)}deg)`
-        })
-      })
-      const [light, dark] = COLOURS[code] ?? ['#ffffff', '#aab4e6']
-      group += `<g class="pl" transform="translate(${n1(best.p[0])} ${n1(best.p[1])}) rotate(${n1((dir(t) * 180) / Math.PI)})"><g transform="scale(${scale})"><path d="M9 0-7-6.500-3.200-.8Z" fill="${light}"/><path d="M9 0-7 6.500-3.200 .8Z" fill="${light}"/><path d="M9 0-3.200-.8-6 0-3.200 .8Z" fill="${dark}"/><path d="M9 0-3.200 .8-4 3.200Z" fill="${dark}" opacity=".7"/></g></g>`
+    const bow = (from: LonLat, extra: number) => {
+      const dx = home[0] - from[0]
+      const dy = home[1] - from[1]
+      const b = (Math.abs(dx) > Math.abs(dy) ? -0.24 : 0.1) * Math.sign(dx || 1) + extra
+      return `M${n1(from[0])} ${n1(from[1])}Q${n1(from[0] + dx / 2 - dy * b)} ${n1(from[1] + dy / 2 + dx * b)} ${n1(home[0])} ${n1(home[1])}`
     }
+    const [sx, sy] = SPREAD[code] ?? [1.6, 1.6]
+    let group = ''
+    let starts = ''
+    for (let i = 0; i < count; i++) {
+      const turn = i * 2.4
+      const out = Math.sqrt((i + 0.4) / count)
+      const from: LonLat = [
+        X(place[0] + Math.cos(turn) * out * sx),
+        Y(place[1] + Math.sin(turn) * out * sy)
+      ]
+      const d = bow(from, (r() + r() - 1) * Math.min(0.42, 0.08 + Math.sqrt(count) / 34))
+      group += `<path d="${d}" pathLength="1" style="--i:${(r() * 1.1).toFixed(2)}"/>`
+      starts += `M${n1(from[0])} ${n1(from[1])}h0`
+      // every twelfth line carries a moving light
+      if (total++ % 12 === 0)
+        runners += `<path d="${d}" pathLength="1" style="--t:${(4.5 + r() * 3.5).toFixed(1)}s;--i:${(-r() * 8).toFixed(1)}s"/>`
+    }
+    const size = Math.max(1.5, Math.min(3.4, 1.3 + Math.sqrt(visitors) / 40)) * unit
+    lights += `<circle cx="${n1(a[0])}" cy="${n1(a[1])}" r="${n1(size)}"/>`
     const label = LABELS[code]
-    // on a phone the two smallest names would sit on top of the planes
-    if (label && !(scale > 1 && (code === 'HK' || code === 'TW')))
-      names += `<text x="${n1(a[0] + label[0] * scale)}" y="${n1(a[1] + label[1] * scale)}" text-anchor="${label[2]}" font-size="${n1(15 * scale)}" font-weight="700" fill="#fff" stroke="#1b2158" stroke-width="${n1(4 * scale)}" stroke-linejoin="round" paint-order="stroke" data-c="${code}">${esc(placeName(code))}</text>`
-    streams += `<g class="fly" data-c="${code}">${group}<circle class="hot" cx="${n1(a[0])}" cy="${n1(a[1])}" r="${n1(Math.max(9, size) * 1)}" fill="transparent"/></g>`
+    if (label) {
+      const x = a[0] + (label[0] * W) / 760
+      const y = a[1] + (label[1] * W) / 760
+      names += `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${label[2]}" font-size="${n1(13 * unit)}" data-c="${code}">${esc(placeName(code))}</text>`
+    }
+    lines += `<g class="fly" data-c="${code}">${group}${starts ? `<path class="from" d="${starts}"/><path class="hot" d="${bow(a, 0)}"/>` : ''}<circle class="hot" cx="${n1(a[0])}" cy="${n1(a[1])}" r="${n1(9 * unit)}"/></g>`
   })
-
-  const house = at(
-    home[0],
-    home[1],
-    1.25 * scale,
-    `<circle r="34" fill="url(#${glow})"/><path d="M-9-1V10H9V-1Z" fill="#fff3d8"/><path d="M-13 1 0-11 13 1Z" fill="#fe6a4a" stroke="#fe6a4a" stroke-width="2" stroke-linejoin="round"/><rect x="-6" y="2" width="5" height="5" fill="#ffbf3c"/><rect x="2" y="2" width="4.500" height="8" fill="#2d3272"/>`
-  )
+  const [hx, hy] = home.map(n1)
   return {
-    svg: `<g>${back}${lights}${house}<g class="streams">${streams}</g><g class="names">${names}</g></g>`,
-    planes
+    w: W,
+    h: H,
+    svg: `<path class="land" d="${land}"/><g class="lights">${lights}</g><g class="lines">${lines}</g><g class="runners">${runners}</g><g class="home"><circle class="ring" cx="${hx}" cy="${hy}" r="${n1(9 * unit)}"/><circle cx="${hx}" cy="${hy}" r="${n1(4 * unit)}"/></g><g class="names">${names}<text class="here" x="${n1(hx + 16 * unit)}" y="${n1(hy + 5 * unit)}" font-size="${n1(13 * unit)}">墨尔本</text></g>`
   }
 }
-
-const waves = (W: number, H: number, r: Rng) =>
-  Array.from({ length: Math.round(W / 16) }, () => {
-    const x = r() * W
-    const y = H * (0.2 + r() * 0.78)
-    return `<path d="M${n1(x)} ${n1(y)}q5-3.500 10 0t10 0" fill="none" stroke="#fff" stroke-width="1.100" opacity="${(0.08 + r() * 0.14).toFixed(2)}" stroke-linecap="round"/>`
-  }).join('')
