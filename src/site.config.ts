@@ -131,7 +131,8 @@ export const integ: IntegrationUserConfig = {
       { date: "2026-10-21", content: "添加 <a href=\"https://mjzy.tech\" target=\"_blank\" rel=\"noopener noreferrer\">Dusty</a>。" },
       { date: "2026-10-27", content: "添加 <a href=\"https://clerimia.github.io/\" target=\"_blank\" rel=\"noopener noreferrer\">clerimia</a>。" },
       { date: "2026-12-11", content: "添加 <a href=\"https://suenyiyang.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Yiyang Suen</a>。" },
-      { date: "2026-12-13", content: "添加 <a href=\"https://320323.xyz/\" target=\"_blank\" rel=\"noopener noreferrer\">mizu</a>。" }
+      { date: "2026-12-13", content: "添加 <a href=\"https://320323.xyz/\" target=\"_blank\" rel=\"noopener noreferrer\">mizu</a>。" },
+      { date: "2026-12-13", content: "添加 <a href=\"https://erfanblog.top/\" target=\"_blank\" rel=\"noopener noreferrer\">Erfan</a>。" }
     ],
     // Yourself link info
     applyTip: [
