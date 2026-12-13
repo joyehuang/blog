@@ -2,6 +2,9 @@
  * Twelve month scenes. The things drawn ARE the visitors: on a month stamp one
  * thing is PER visitors, placed left to right on the day they came; on a
  * friend's card one thing is one visitor of that single day.
+ *
+ * Classes that start with `m-` mark what moves while a month is pointed at; the
+ * motion itself is in stamps.css. Every visitor sits in its own `m-u` group.
  */
 import { at, cloud, dots, fillSky, hill, mix, n1, night, PAPER, pickc, pine, rng } from './draw'
 import type { Guest, KeepOut, Rng, Scene, SceneOpts, SiteStats, Spot, Zone } from './types'
@@ -114,7 +117,8 @@ export const SCENES: Record<string, Scene> = {
       hill(W, H * 0.79, 4, { f: 1.4, o: 3 }, '#eef3ff', H) +
       pine(W * 0.12, H * 0.8, 1.3) +
       pine(W * 0.2, H * 0.83, 0.9) +
-      `<path d="M${W * 0.6} ${H * 0.87}v-52" stroke="#2d3272" stroke-width="3"/><path d="M${W * 0.6 - 6} ${H * 0.87 - 52}h12l-2-10h-8Z" fill="#ffe9a8"/><circle cx="${W * 0.6}" cy="${H * 0.87 - 56}" r="30" fill="#ffe9a8" opacity=".16"/><ellipse cx="${W * 0.6}" cy="${H * 0.89}" rx="44" ry="8" fill="#fff3c9" opacity=".8"/><path d="M${W * 0.66} ${H * 0.88}v-9h34v9M${W * 0.66} ${H * 0.88 - 9}v-11h34v11" fill="none" stroke="#2d3272" stroke-width="3"/>`,
+      `<path d="M${W * 0.6} ${H * 0.87}v-52" stroke="#2d3272" stroke-width="3"/><path d="M${W * 0.6 - 6} ${H * 0.87 - 52}h12l-2-10h-8Z" fill="#ffe9a8"/><circle class="m-glow" cx="${W * 0.6}" cy="${H * 0.87 - 56}" r="30" fill="#ffe9a8" opacity=".16"/><ellipse cx="${W * 0.6}" cy="${H * 0.89}" rx="44" ry="8" fill="#fff3c9" opacity=".8"/><path d="M${W * 0.66} ${H * 0.88}v-9h34v9M${W * 0.66} ${H * 0.88 - 9}v-11h34v11" fill="none" stroke="#2d3272" stroke-width="3"/>`,
+    fall: 0,
     fg: (W, H, r) => dots(60, W, H, r, '#fff', 0.8, 1.9)
   },
   '2026-02': {
@@ -130,7 +134,7 @@ export const SCENES: Record<string, Scene> = {
         `<circle cx="${W * 0.72}" cy="${H * 0.6}" r="40" fill="#fff0cf" opacity=".45"/><circle cx="${W * 0.72}" cy="${H * 0.6}" r="27" fill="#fff3d8"/>` +
         hill(W, H * 0.54, 9, { f: 1.6, o: 0.4 }, '#c4d4ee', H) +
         hill(W, H * 0.66, 2, { f: 1, o: 2 }, '#f1f6fd', H) +
-        `<path d="M${x} ${H * 0.72}v-58M${x - 11} ${H * 0.72}L${x} ${H * 0.72 - 36}L${x + 11} ${H * 0.72}" stroke="#2d3272" stroke-width="2.400" fill="none"/><path d="M${x} ${H * 0.72 - 58}h27l-6 8 6 8h-27Z" fill="#fe6a4a"/>`
+        `<path d="M${x} ${H * 0.72}v-58M${x - 11} ${H * 0.72}L${x} ${H * 0.72 - 36}L${x + 11} ${H * 0.72}" stroke="#2d3272" stroke-width="2.400" fill="none"/><path class="m-flag" d="M${x} ${H * 0.72 - 58}h27l-6 8 6 8h-27Z" fill="#fe6a4a"/>`
       )
     },
     zone: (W, H) => ({ y0: H * 0.78, y1: H * 0.9 }),
@@ -162,7 +166,7 @@ export const SCENES: Record<string, Scene> = {
         Array.from(
           { length: 8 },
           () =>
-            `<ellipse cx="${n1(r() * W)}" cy="${n1(H * (0.62 + r() * 0.34))}" rx="${n1(14 + r() * 18)}" ry="3.500" fill="#e8f8f3" opacity=".8"/>`
+            `<ellipse class="m-puddle" cx="${n1(r() * W)}" cy="${n1(H * (0.62 + r() * 0.34))}" rx="${n1(14 + r() * 18)}" ry="3.500" fill="#e8f8f3" opacity=".8"/>`
         ).join('') +
         cloud(W * 0.26, H * 0.13, 1.4, '#e9f6f2') +
         cloud(W * 0.7, H * 0.1, 1.7, '#f6fcfa')
@@ -171,6 +175,7 @@ export const SCENES: Record<string, Scene> = {
     zone: (W, H) => ({ y0: H * 0.64, y1: H * 0.96 }),
     s: 1.35,
     u: (p, r) => umbrella(r, pickc(r, ['#fe6a4a', '#ffbf3c', '#2d3272', '#fff', '#6fb9ec'])),
+    fall: -3.5 / 11,
     fg: (W, H, r) =>
       `<g stroke="#fff" stroke-width="1" opacity=".6" stroke-linecap="round">${Array.from({ length: 70 }, () => `<path d="M${n1(r() * W)} ${n1(r() * H)}l-3.500 11"/>`).join('')}</g>`
   },
@@ -218,7 +223,7 @@ export const SCENES: Record<string, Scene> = {
         `<circle cx="${W * 0.3}" cy="${h * 0.62}" r="${o.card ? 0 : 20}" fill="#fe8a5f"/>` +
         cloud(W * 0.58, h * 0.35, o.card ? 0 : 1.1) +
         hill(W, h - 3, 4, { f: 1.3, o: 1 }, '#b9d98a', H) +
-        `<g transform="translate(${wx} ${h + 6})"><path d="M-9 0-6-36H6L9 0Z" fill="#fff8ea"/><path d="M-7-36 0-45 7-36Z" fill="#b4431f"/><g stroke="#4b3300" stroke-width="2" transform="translate(0 -36) rotate(24)"><path d="M0-26V26M-26 0H26"/><path d="M2-25h6v18h-6ZM-2 25h-6V7h6ZM25 2v6H7V2ZM-25-2v-6H-7v6Z" fill="#fff" stroke-width=".8"/></g></g><rect y="${h + 5}" width="${W}" height="${H - h}" fill="#7cc98a"/>` +
+        `<g transform="translate(${wx} ${h + 6})"><path d="M-9 0-6-36H6L9 0Z" fill="#fff8ea"/><path d="M-7-36 0-45 7-36Z" fill="#b4431f"/><g stroke="#4b3300" stroke-width="2" transform="translate(0 -36) rotate(24)"><g class="m-mill"><path d="M0-26V26M-26 0H26"/><path d="M2-25h6v18h-6ZM-2 25h-6V7h6ZM25 2v6H7V2ZM-25-2v-6H-7v6Z" fill="#fff" stroke-width=".8"/></g></g></g><rect y="${h + 5}" width="${W}" height="${H - h}" fill="#7cc98a"/>` +
         Array.from(
           { length: 9 },
           (_, i) =>
@@ -284,17 +289,17 @@ export const SCENES: Record<string, Scene> = {
         w = (k: number) =>
           `M0 0H${W}V${n1(h + k)}${Array.from({ length: 8 }, (_, i) => `q${-W / 32} ${i % 2 ? 5 : -5} ${-W / 16} 0t${-W / 16} 0`).join('')}Z`
       return (
-        `<rect width="${W}" height="${H}" fill="#ffdda0"/><path d="${w(13)}" fill="#f3c987"/><path d="${w(8)}" fill="#fff"/><path d="${w(4)}" fill="#3fb4d2"/><rect width="${W}" height="${n1(h * 0.55)}" fill="#2595bb"/>` +
+        `<rect width="${W}" height="${H}" fill="#ffdda0"/><path class="m-foam" d="${w(13)}" fill="#f3c987"/><path class="m-foam" d="${w(8)}" fill="#fff"/><path class="m-tide" d="${w(4)}" fill="#3fb4d2"/><rect width="${W}" height="${n1(h * 0.55)}" fill="#2595bb"/>` +
         Array.from(
           { length: o.card ? 16 : 8 },
           () =>
-            `<path d="M${n1(r() * W)} ${n1(4 + r() * h * 0.8)}q4-3 8 0t8 0" fill="none" stroke="#fff" opacity=".5"/>`
+            `<path class="m-ripple" d="M${n1(r() * W)} ${n1(4 + r() * h * 0.8)}q4-3 8 0t8 0" fill="none" stroke="#fff" opacity=".5"/>`
         ).join('') +
         at(
           W * 0.86,
           h * 0.62,
           o.card ? 1.6 : 1,
-          '<path d="M-9 0H9L6 4H-6Z" fill="#fff"/><path d="M0-1V-17L9-2Z" fill="#fe6a4a"/><path d="M-1-1V-13L-7-2Z" fill="#fff"/>'
+          '<g class="m-boat"><path d="M-9 0H9L6 4H-6Z" fill="#fff"/><path d="M0-1V-17L9-2Z" fill="#fe6a4a"/><path d="M-1-1V-13L-7-2Z" fill="#fff"/></g>'
         )
       )
     },
@@ -358,7 +363,7 @@ export const SCENES: Record<string, Scene> = {
         Array.from(
           { length: 22 },
           () =>
-            `<path d="M${n1(r() * W)} ${n1(H * (0.89 + r() * 0.09))}h${n1(4 + r() * 9)}" stroke="#ffc46b" stroke-width="1.300" opacity="${(0.3 + r() * 0.5).toFixed(2)}" stroke-linecap="round"/>`
+            `<path class="m-glint" d="M${n1(r() * W)} ${n1(H * (0.89 + r() * 0.09))}h${n1(4 + r() * 9)}" stroke="#ffc46b" stroke-width="1.300" opacity="${(0.3 + r() * 0.5).toFixed(2)}" stroke-linecap="round"/>`
         ).join('')
       )
     },
@@ -387,7 +392,7 @@ export const SCENES: Record<string, Scene> = {
         k = o.sk ?? 1
       return (
         fillSky(W, H, ['#5a1f10', '#c25a1e', '#f7a24a']) +
-        `<g fill="#ffe3a0" opacity=".2"><path d="M${W * 0.06} 0 ${sx - 70 * k} ${sy + 44 * k}H${sx + 20 * k}Z"/><path d="M${W * 0.94} 0 ${sx - 20 * k} ${sy + 44 * k}H${sx + 70 * k}Z"/></g>` +
+        `<g fill="#ffe3a0" opacity=".2"><path class="m-beam" style="transform-origin:${n1(W * 0.06)}px 0" d="M${W * 0.06} 0 ${sx - 70 * k} ${sy + 44 * k}H${sx + 20 * k}Z"/><path class="m-beam" style="transform-origin:${n1(W * 0.94)}px 0" d="M${W * 0.94} 0 ${sx - 20 * k} ${sy + 44 * k}H${sx + 70 * k}Z"/></g>` +
         (o.card
           ? ''
           : `<path d="M0 6C${W * 0.25} 30 ${W * 0.75} 30 ${W} 6" fill="none" stroke="#ffe3c0"/>${Array.from(
@@ -396,7 +401,7 @@ export const SCENES: Record<string, Scene> = {
                 const t = (i + 0.5) / 15,
                   x = t * W,
                   y = 6 + 72 * t * (1 - t) * 1
-                return `<path d="M${n1(x - 6)} ${n1(y)}h12l-6 12Z" fill="${BR[i % 6]}"/>`
+                return `<path class="m-pennant" d="M${n1(x - 6)} ${n1(y)}h12l-6 12Z" fill="${BR[i % 6]}"/>`
               }
             ).join('')}`) +
         `<g transform="translate(${sx} ${sy}) scale(${k})"><rect x="-64" y="-33" width="128" height="74" rx="5" fill="#2b1330"/><rect x="-58" y="-27" width="116" height="62" rx="2" fill="${o.card ? PAPER : '#2d3272'}"/>${o.card ? '' : '<path d="M-40-14-28-5-40 4M-22 6H-6" stroke="#7fe3c4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18-15h24v10a12 12 0 0 1-24 0ZM18-12h-7c0 8 3 11 8 12M42-12h7c0 8-3 11-8 12" fill="#ffbf3c" stroke="#ffbf3c" stroke-width="2.400" fill-opacity="1"/><path d="M30 5v9M21 18h18" stroke="#ffbf3c" stroke-width="5"/>'}<path d="M-84 50H84L96 62H-96Z" fill="#7a2c12"/><path d="M-96 62H96V68H-96Z" fill="#4a1809"/></g>`
@@ -425,7 +430,7 @@ export const SCENES: Record<string, Scene> = {
     city: 1,
     s: 1,
     fg: (W, H) =>
-      `<g fill="#e9eff6" opacity=".34"><rect x="-10" y="${H * 0.5}" width="${W * 0.55}" height="9" rx="4.500"/><rect x="${W * 0.5}" y="${H * 0.64}" width="${W * 0.6}" height="10" rx="5"/><rect x="${W * 0.1}" y="${H * 0.8}" width="${W * 0.5}" height="8" rx="4"/></g>`
+      `<g fill="#e9eff6" opacity=".34"><rect class="m-fog" x="-10" y="${H * 0.5}" width="${W * 0.55}" height="9" rx="4.500"/><rect class="m-fog" x="${W * 0.5}" y="${H * 0.64}" width="${W * 0.6}" height="10" rx="5"/><rect class="m-fog" x="${W * 0.1}" y="${H * 0.8}" width="${W * 0.5}" height="8" rx="4"/></g>`
   },
   '2026-12': {
     night: { k: 0.5 },
@@ -439,7 +444,7 @@ export const SCENES: Record<string, Scene> = {
       return (
         fillSky(W, H, ['#10143f', '#4b469b'], h + 12) +
         dots(28, W, h, r, '#fff', 0.4, 1.1) +
-        `<g fill="none" stroke-linecap="round" opacity=".5"><path d="M${W * 0.2} ${h * 0.62}C${W * 0.4} ${h * 0.1} ${W * 0.6} ${h * 0.95} ${W * 1.02} ${h * 0.3}" stroke="#7fe3c4" stroke-width="12"/><path d="M${W * 0.3} ${h * 0.82}C${W * 0.5} ${h * 0.4} ${W * 0.7} ${h * 1.05} ${W * 1.02} ${h * 0.58}" stroke="#6fb9ec" stroke-width="7"/></g>` +
+        `<g fill="none" stroke-linecap="round" opacity=".5"><path class="m-aurora" d="M${W * 0.2} ${h * 0.62}C${W * 0.4} ${h * 0.1} ${W * 0.6} ${h * 0.95} ${W * 1.02} ${h * 0.3}" stroke="#7fe3c4" stroke-width="12"/><path class="m-aurora" d="M${W * 0.3} ${h * 0.82}C${W * 0.5} ${h * 0.4} ${W * 0.7} ${h * 1.05} ${W * 1.02} ${h * 0.58}" stroke="#6fb9ec" stroke-width="7"/></g>` +
         hill(W, h, 5, { f: 1.2, o: 1 }, '#8f9be0', H) +
         `<rect y="${h + 8}" width="${W}" height="${H - h}" fill="#eaf1ff"/>` +
         Array.from({ length: 15 }, (_, i) =>
@@ -468,6 +473,7 @@ export const SCENES: Record<string, Scene> = {
     s: 1,
     u: (p, r) =>
       skater(r, pickc(r, ['#fe6a4a', '#2d3272', '#14806a', '#d8304f', '#7446b8', '#ffbf3c'])),
+    fall: 0,
     fg: (W, H, r) => dots(46, W, H, r, '#fff', 0.7, 1.8),
     hero: (g) =>
       `<ellipse cy="4" rx="42" ry="35" fill="#d9ecfc"/><ellipse cy="4" rx="42" ry="35" fill="none" stroke="#fff" stroke-width="2.500"/>${medal(g)}`
@@ -554,6 +560,17 @@ function city(W: number, H: number, r: Rng, xs: number[], card?: boolean): [stri
 }
 
 /**
+ * Snow or rain that can fall for ever: copies wait above and beside the picture, so
+ * moving the whole sheet down by its height ends on the very picture it began with.
+ */
+const falling = (sheet: string, W: number, H: number, slant: number) => {
+  const dx = slant * H
+  const copy = (x: number, y: number) => `<g transform="translate(${n1(x)} ${n1(y)})">${sheet}</g>`
+  const more = copy(-dx, -H) + (slant ? copy(W, 0) + copy(-dx - W, -H) : '')
+  return `<g class="m-fall" style="--dx:${n1(dx)}px;--dy:${H}px">${sheet}<g class="m-more">${more}</g></g>`
+}
+
+/**
  * Draw a month. `days` lists the arrival day of each visitor-thing (month stamp);
  * without it `o.n` things are scattered freely (share card).
  */
@@ -595,10 +612,22 @@ export function drawScene(key: string, days: number[] | null, o: SceneOpts = {})
       p.d = days ? days[p.i] : 0
     }
     P.sort((a, b) => (c.sort === 'size' ? a.s - b.s : a.y - b.y))
+    // `--k` spreads the visitors over a round, so they never move in step
+    const own = (p: Spot) => {
+      // how far to the right there is still ice
+      const room = z.in && [24, 16, 8].find((far) => z.in!(p.x + far * p.s, p.y))
+      return `class="m-u" style="--k:${((p.i * 0.618) % 1).toFixed(2)}${z.in ? `;--room:${room ?? 0}px` : ''}"`
+    }
     const draw = (p: Spot) =>
       c.u
-        ? at(p.x, p.y, p.s, c.u(p, r, W, H), c.rot ? (r() - 0.5) * 2 * c.rot : 0)
-        : `<rect x="${n1(p.x)}" y="${n1(p.y)}" width="4.600" height="5.600" fill="${r() < 0.75 ? '#ffd36b' : '#ffe9a8'}"/>`
+        ? at(
+            p.x,
+            p.y,
+            p.s,
+            `<g ${own(p)}>${c.u(p, r, W, H)}</g>`,
+            c.rot ? (r() - 0.5) * 2 * c.rot : 0
+          )
+        : `<rect ${own(p)} x="${n1(p.x)}" y="${n1(p.y)}" width="4.600" height="5.600" fill="${r() < 0.75 ? '#ffd36b' : '#ffe9a8'}"/>`
     if (c.line) lines = P.map((p) => c.line!(p, W, H)).join('')
     if (days) {
       const by: Record<number, string[]> = {}
@@ -622,5 +651,7 @@ export function drawScene(key: string, days: number[] | null, o: SceneOpts = {})
     .join('')
   // on the October stage both are already on one screen
   const tie = o.pair && !o.sx ? bunting(o.pair, size, o.tie ?? '#fff') : ''
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}${lines}${units}${tie}${people}${c.fg ? c.fg(W, H, r) : ''}</svg>`
+  const fg = c.fg?.(W, H, r) ?? ''
+  const over = days && c.fall !== undefined ? falling(fg, W, H, c.fall) : fg
+  return `<svg class="sc-${key.slice(-2)}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}${lines}${units}${tie}${people}${over}</svg>`
 }

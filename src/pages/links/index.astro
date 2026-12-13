@@ -1,4 +1,5 @@
 ---
+import { friends } from '@/lib/stamps/friends'
 import links from 'public/links.json'
 
 import { Collapse } from 'astro-pure/user'
@@ -23,7 +24,10 @@ const broken = links.friends[1]
 <PageLayout title='Links' {headings} info='/links'>
   <div class='stamps' data-stamps>
     <h2 id='friend-links'>Friend Links</h2>
-    <p>点头像去 ta 的站点，点邮戳看 ta 的分享卡。最近来的排在最前面。</p>
+    <p>
+      一共 <strong>{friends.length}</strong> 个友链，最近来的排在最前面。点头像去 ta 的站点，点邮戳看
+      ta 的分享卡。
+    </p>
     <FriendWall />
     {
       broken.link_list.length > 0 && (
