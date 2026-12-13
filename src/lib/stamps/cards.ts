@@ -91,9 +91,13 @@ export function createCards(data: StampsData) {
     return { key, n: byDay[f.since]?.[1] ?? 0, scene: SCENES[key] }
   }
 
-  const story = (f: Friend) => {
+  /** Who is who in the picture. */
+  const legend = (f: Friend) => {
     const { n, scene } = dayOf(f)
-    return n ? `画里的 ${nf(n)} ${scene.word}，就是那天来过的 ${nf(n)} 位访客。` : ''
+    const [doing, where] = scene.us
+    // the measure word alone: the picture already shows what they are
+    const crowd = n && where ? `，${where} ${nf(n)} ${scene.word[0]}是那天的访客` : ''
+    return `我们俩${doing}${crowd}。`
   }
 
   const picture = (f: Friend, shape: 'tall' | 'wide', pair: [Guest, Guest], dark: boolean) => {
@@ -224,5 +228,5 @@ export function createCards(data: StampsData) {
       `width="${n1(w)}" height="${n1(h)}"${look.dark ? ` style="${NIGHT_VARS}"` : ''} font-family="Satoshi, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif"`
     )
   }
-  return { cardSvg, story }
+  return { cardSvg, legend }
 }

@@ -19,9 +19,17 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
   }))
   .sort((a, b) => a.date.localeCompare(b.date))
 
+// thoughts are personal, so they are never quoted on someone else's card
+const notes = (await getCollection('notes', ({ data }) => !data.draft)).map(({ id, data }) => ({
+  date: data.date.toISOString().slice(0, 10),
+  title: data.title,
+  href: `/notes/${id}`
+}))
+
 const data: StampsData = {
   stats: stats as unknown as SiteStats,
   posts,
+  notes,
   // the avatar addresses are only needed while building
   friends: friends.map((f) => ({ ...f, avatar: undefined }))
 }

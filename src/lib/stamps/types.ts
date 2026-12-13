@@ -62,6 +62,7 @@ export interface Guest {
 export interface StampsData {
   stats: SiteStats
   posts: Post[]
+  notes: Post[]
   friends: Friend[]
 }
 
@@ -118,6 +119,8 @@ export interface SceneOpts {
 export interface Scene {
   /** Measure word + noun, e.g. 把雨伞 */
   word: string
+  /** What the two people of a share card do in this picture, and where the visitors are */
+  us: [doing: string, where: string]
   /** Share card backdrop */
   deep: string
   /** Text colour on the picture */

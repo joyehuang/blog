@@ -103,6 +103,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-01': {
     night: { k: 0.45 },
     word: '',
+    us: ['站在雪夜的路灯下', ''],
     deep: '#2a3070',
     tx: '#fff',
     bg: (W, H, r) =>
@@ -119,6 +120,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-02': {
     night: { lit: { '#fff3d8': '#f6efd2', '#fff0cf': '#aab0d8' }, stars: 0.42 },
     word: '个走来的人',
+    us: ['在雪地上拉起了彩旗', '走过来的'],
     deep: '#5a8fc4',
     tx: '#2d3272',
     bg: (W, H) => {
@@ -139,6 +141,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-03': {
     night: { lit: { '#dff5ee': '#ffd98a' } },
     word: '把雨伞',
+    us: ['在雨里拉起了彩旗', '底下'],
     deep: '#14806a',
     tx: '#0b4a40',
     bg: (W, H, r) => {
@@ -174,6 +177,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-04': {
     night: { stars: 0.6 },
     word: '只风筝',
+    us: ['是最大的两只风筝', '旁边'],
     deep: '#2f7fc2',
     tx: '#12365f',
     bg: (W, H) =>
@@ -202,6 +206,7 @@ export const SCENES: Record<string, Scene> = {
       stars: 0.26
     },
     word: '朵郁金香',
+    us: ['是最高的两朵郁金香', '旁边'],
     deep: '#d98a1c',
     tx: '#4b3300',
     hz: 0.36,
@@ -241,6 +246,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-06': {
     night: { lit: { '#ffbf3c': '#f6efd2' }, stars: 0.5 },
     word: '个热气球',
+    us: ['坐着最大的两个热气球', '旁边'],
     deep: '#1c8ba3',
     tx: '#0a3e4e',
     bg: (W, H) =>
@@ -269,6 +275,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-07': {
     night: {},
     word: '把阳伞',
+    us: ['撑着沙滩上最大的两把阳伞', '旁边'],
     deep: '#d8492f',
     tx: '#fff',
     hz: 0.17,
@@ -311,6 +318,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-08': {
     night: { k: 0.15 },
     word: '颗流星',
+    us: ['是最亮的两颗流星', '身后'],
     deep: '#3b2f86',
     tx: '#fff',
     bg: (W, H, r) =>
@@ -335,6 +343,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-09': {
     night: { k: 0 },
     word: '盏天灯',
+    us: ['是最大的两盏天灯', '旁边'],
     deep: '#0f4c5e',
     tx: '#fff',
     bg: (W, H, r, o) => {
@@ -368,6 +377,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-10': {
     night: { k: 0.3 },
     word: '位观众',
+    us: ['同框上了大屏幕', '台下'],
     deep: '#a8430f',
     tx: '#fff3df',
     hz: 0.5,
@@ -401,6 +411,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-11': {
     night: { k: 0.4 },
     word: '扇亮着的窗',
+    us: ['挂在城市的夜空里', '底下亮着灯的'],
     deep: '#33475f',
     tx: '#fff',
     bg: (W, H) =>
@@ -419,6 +430,7 @@ export const SCENES: Record<string, Scene> = {
   '2026-12': {
     night: { k: 0.5 },
     word: '位溜冰的人',
+    us: ['在冰面上碰了头', '旁边'],
     deep: '#2c2f7a',
     tx: '#fff',
     hz: 0.36,
@@ -465,6 +477,7 @@ export const SCENES: Record<string, Scene> = {
 SCENES.solo = {
   ...SCENES['2026-01'],
   word: '个人',
+  us: ['在雪夜里各提着一盏灯', ''],
   deep: '#2a3070',
   tx: '#fff',
   zone: (W, H) => ({ y0: H * 0.88, y1: H * 0.93 }),
