@@ -40,8 +40,8 @@ export const shared = (f: Friend): string => {
 
 /** Joye's own note, or else what the dates and the intro tell about the two of them. */
 export function together(f: Friend, writing: Post[]): string {
-  // the publisher's "applied through the links page" is bookkeeping, not something to quote
-  if (f.note && !/^通过友链申请/.test(f.note)) return f.note
+  // the publisher's "added through …" is bookkeeping, not something to quote
+  if (f.note && !/^通过.+添加。$/.test(f.note)) return f.note
   return meeting(f, writing) + shared(f)
 }
 

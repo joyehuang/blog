@@ -239,6 +239,24 @@
           "since": "2026-12-11",
           "met": "互换友链",
           "note": "我们都是从前端走到 Agent 的，也都把 Harness 的源码拆开读过一遍。"
+        },
+        {
+          "name": "mizu",
+          "intro": "记录想法，也把它们做出来。",
+          "link": "https://320323.xyz/",
+          "avatar": "https://320323.xyz/assets/avatar.png",
+          "since": "2026-12-13",
+          "met": "互换友链",
+          "note": "通过邮戳卡片自动验链添加。"
+        },
+        {
+          "name": "Erfan",
+          "intro": "Erfan在互联网的小角落",
+          "link": "https://erfanblog.top/",
+          "avatar": "https://erfanblog.top/logo.svg",
+          "since": "2026-12-13",
+          "met": "互换友链",
+          "note": "通过邮戳卡片自动验链添加。"
         }
       ]
     },

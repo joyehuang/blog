@@ -40,9 +40,8 @@ describe('together', () => {
     expect(together(friend('2026-10-27', { note: '我们都在写 Agent。' }), posts)).toBe(
       '我们都在写 Agent。'
     )
-    expect(together(friend('2026-10-27', { note: '通过友链申请添加。' }), posts)).toContain(
-      '16 天后'
-    )
+    for (const note of ['通过友链申请添加。', '通过邮戳卡片自动验链添加。'])
+      expect(together(friend('2026-10-27', { note }), posts)).toContain('16 天后')
   })
 })
 
