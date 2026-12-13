@@ -4,7 +4,7 @@
  * verifier and publisher.
  */
 import { svg } from './draw'
-import { INK, mark, motif } from './marks'
+import { INK, lookFor, mark, motif } from './marks'
 import type { createStamper } from './stamper'
 import type { Friend } from './types'
 
@@ -13,6 +13,8 @@ interface Options {
   still: MediaQueryList
   /** 0-based number the new friend would get */
   next: number
+  /** Motifs the friends on the wall already wear */
+  taken: ReadonlySet<string | null>
   today: string
   openCard: (guest: Friend) => void
 }
@@ -47,6 +49,8 @@ export function mountApply(form: HTMLFormElement, o: Options) {
   const face = part('face')
   const ring = part('mark')
   const caption = part('name')
+  const why = part('why')
+  const hint = why.textContent
   const submitBtn = form.querySelector<HTMLButtonElement>('[data-ap="submit"]')!
   const statusEl = part('status')
   const defaultBtnText = submitBtn.textContent?.trim() || '盖章，寄出邮戳'
@@ -64,18 +68,26 @@ export function mountApply(form: HTMLFormElement, o: Options) {
     statusEl.textContent = message
   }
 
-  const guest = (): Friend => {
+  const look = () => {
     const url = full(input('link').value)
+    const who = {
+      name: oneLine(input('name').value),
+      intro: oneLine(input('desc').value),
+      host: url ? bare(url) : 'your.site'
+    }
+    return { url, who, ...lookFor(who, o.taken) }
+  }
+  const guest = (): Friend => {
+    const { url, who, motif, ink } = look()
     return {
       i: o.next,
-      name: oneLine(input('name').value) || '你的名字',
+      ...who,
+      name: who.name || '你的名字',
       url: url || 'https://example.com/',
-      host: url ? bare(url) : 'your.site',
-      intro: oneLine(input('desc').value),
       since: o.today,
       note: '',
-      motif: null,
-      ink: 'blue',
+      motif,
+      ink,
       trial: true,
       avatar: full(input('avatar').value)
     }
@@ -93,15 +105,23 @@ export function mountApply(form: HTMLFormElement, o: Options) {
   const drawFace = () => {
     const f = guest()
     caption.textContent = f.name
-    const avatar = full(input('avatar').value)
-    if (face.dataset.src === avatar && avatar) return
-    face.dataset.src = avatar
-    face.innerHTML = svg(
-      72,
-      72,
-      `<g class="vs" style="--c:${INK[f.ink]}" transform="translate(36 36)">${motif(f, 0.9)}</g>`,
-      'aria-hidden="true"'
+    const { url, why: reason } = look()
+    why.textContent = url || f.motif ? reason : hint
+    // the motif sits behind the avatar and shows when that does not load
+    face.querySelector('svg')?.remove()
+    face.insertAdjacentHTML(
+      'afterbegin',
+      svg(
+        72,
+        72,
+        `<g class="vs" style="--c:${INK[f.ink]}" transform="translate(36 36)">${motif(f, 0.9)}</g>`,
+        'aria-hidden="true"'
+      )
     )
+    const avatar = f.avatar ?? ''
+    if (face.dataset.src === avatar) return
+    face.dataset.src = avatar
+    face.querySelector('img')?.remove()
     if (!avatar) return
     const img = Object.assign(new Image(), { alt: '', src: avatar })
     img.addEventListener('error', () => img.remove())

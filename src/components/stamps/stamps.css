@@ -387,6 +387,17 @@
   /* room for the stamper, which the article column would clip */
   padding-inline-end: 24px;
 }
+.ap-why {
+  /* two lines, so the button below stays put while typing */
+  min-height: 3em;
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 .ap-preview {
   position: relative;
   width: 148px;
@@ -684,7 +695,7 @@
 .st-dialog[data-kind='friend'] .st-card > svg {
   display: block;
   width: auto;
-  height: clamp(380px, 94vh - 212px, 760px);
+  height: clamp(380px, 94vh - 262px, 760px);
   border-radius: 6px;
 }
 .st-dialog[data-kind='friend'][data-shape='wide'] .st-card > svg {
@@ -904,6 +915,13 @@ a.st-top:hover {
   margin: 0;
   color: hsl(var(--muted-foreground));
   text-wrap: pretty;
+}
+.st-foot .st-line p:first-child {
+  color: hsl(var(--foreground));
+}
+.st-foot .st-line p + p {
+  margin-top: 2px;
+  font-size: 0.875rem;
 }
 .st-foot .st-visit {
   flex: none;

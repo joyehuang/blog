@@ -24,6 +24,7 @@ import {
   unitDays
 } from './scenes'
 import { createStamper } from './stamper'
+import { neighbours, together } from './story'
 import type { DayRow, Face, Friend, StampsData } from './types'
 import { LINE, placeName, worldMap } from './world'
 
@@ -33,6 +34,11 @@ const INK_FILL = `fill="${INK_TEXT}"`
 /** Space between two stamps of the year. */
 const GAP = 14
 const isDark = () => document.documentElement.classList.contains('dark')
+/** Today where the reader is, as an ISO date. */
+const localDay = () => {
+  const now = new Date()
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+}
 const mon = (m: string) => +m.slice(5, 7)
 const zhDate = (iso: string) => {
   const [y, m, d] = iso.split('-')
@@ -44,6 +50,7 @@ const toast = (message: string) =>
 
 export function mountStamps(root: HTMLElement, data: StampsData) {
   const { stats, posts, friends } = data
+  const writing = [...posts, ...data.notes].sort((a, b) => a.date.localeCompare(b.date))
   const $ = <T extends Element = HTMLElement>(name: string) =>
     root.querySelector<T>(`[data-st="${name}"]`)!
   const still = matchMedia('(prefers-reduced-motion: reduce)')
@@ -235,16 +242,14 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
       loadFace('joye')
     ])
     if (current !== f) return
-    // "applied through the links page" is bookkeeping, not something to quote
-    const note = /^通过友链申请/.test(f.note) ? '' : f.note
     const unread = f.trial && f.avatar && !faces.friend
-    const line = unread
-      ? '你的头像暂时读不到，先用名字代替，申请通过后会换上。'
-      : note || cards.story(f)
-    sideEl.innerHTML = `<div class="st-foot"><p class="st-line">${esc(line)}</p><p class="st-msg" data-st="msg" role="status"></p>${f.trial ? '' : `<a class="st-visit" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">去 ta 的站点</a>`}</div><div class="st-bar"><div class="st-seg" role="group" aria-label="卡片比例"><button type="button" data-tall="1">竖版</button><button type="button" data-tall="0">横版</button></div><div class="st-acts"><button type="button" class="st-btn st-btn-main" data-act="image">复制图片</button><button type="button" class="st-btn" data-act="send">${canSend() ? '分享' : '分享到 X'}</button><button type="button" class="st-btn st-btn-icon" data-act="save" aria-label="保存图片" title="保存图片"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 8.500 10 12.500 14 8.500M4 16.500H16"/></svg></button></div></div>`
+    const about = unread
+      ? '你的头像暂时读不到，先用邮戳上的图案代替，申请通过后会换上。'
+      : cards.legend(f)
+    sideEl.innerHTML = `<div class="st-foot"><div class="st-line"><p>${esc(together(f, writing))}</p><p>${esc(about)}</p></div><p class="st-msg" data-st="msg" role="status"></p>${f.trial ? '' : `<a class="st-visit" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">去 ta 的站点</a>`}</div><div class="st-bar"><div class="st-seg" role="group" aria-label="卡片比例"><button type="button" data-tall="1">竖版</button><button type="button" data-tall="0">横版</button></div><div class="st-acts"><button type="button" class="st-btn st-btn-main" data-act="image">复制图片</button><button type="button" class="st-btn" data-act="send">${canSend() ? '分享' : '分享到 X'}</button><button type="button" class="st-btn st-btn-icon" data-act="save" aria-label="保存图片" title="保存图片"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 8.500 10 12.500 14 8.500M4 16.500H16"/></svg></button></div></div>`
     guestsEl.innerHTML = ''
     dialog.setAttribute('aria-label', `${f.name}的分享卡`)
-    $('count').textContent = f.trial ? '试盖' : `第 ${f.i + 1} 位朋友`
+    $('count').textContent = f.trial ? '试盖' : `第 ${f.i + 1} 位朋友，${neighbours(f, localDay())}`
     drawCard()
     show('friend')
     if (!f.trial) history.replaceState(null, '', `#${encodeURIComponent(f.host)}`)
@@ -558,6 +563,7 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     stamper,
     still,
     next: friends.length,
+    taken: new Set(friends.map((f) => f.motif)),
     today: lastDay,
     openCard: (guest) => void openFriend(guest, false)
   })
