@@ -39,14 +39,29 @@ export interface Friend {
   ink: Ink
   /** Made with the try-it form, not a real friend */
   trial?: boolean
+  avatar?: string
+}
+
+/** An avatar ready for a share card. */
+export interface Face {
+  /** data: URL */
+  src: string
+  /** Main colour of the picture, empty when it has none */
+  color: string
+}
+
+/** One of the two people on a share card. */
+export interface Guest {
+  /** Avatar or motif, drawn at the origin with radius 25 */
+  face: string
+  a: string
+  b: string
 }
 
 export interface StampsData {
   stats: SiteStats
   posts: Post[]
   friends: Friend[]
-  /** Inner SVG of Jojo, empty when the private package is absent */
-  jojo: string
 }
 
 export type KeepOut =
@@ -87,9 +102,11 @@ export interface SceneOpts {
   night?: boolean
   /** Horizon, as a share of the height */
   hz?: number
-  hero?: Friend
-  hx?: number
-  hy?: number
+  /** The two people of a share card: who, where, and how large */
+  pair?: { guest: Guest; x: number; y: number }[]
+  size?: number
+  /** Colour of the line that ties the two together */
+  tie?: string
   /** Stage screen position and scale (October) */
   sx?: number
   sy?: number
@@ -117,6 +134,7 @@ export interface Scene {
   /** Draws one visitor at the origin */
   u?: (p: Spot, r: Rng, W: number, H: number) => string
   line?: (p: Spot, W: number, H: number) => string
-  hero?: (f: Friend, x: number, y: number, W: number, H: number, o: SceneOpts) => string
+  /** What carries a person in this month, drawn around the origin */
+  hero?: (g: Guest) => string
   fg?: (W: number, H: number, r: Rng) => string
 }

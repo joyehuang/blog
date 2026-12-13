@@ -4,8 +4,7 @@
  * friend's card one thing is one visitor of that single day.
  */
 import { at, cloud, dots, fillSky, hill, mix, n1, night, PAPER, pickc, pine, rng } from './draw'
-import { DAY_INK, INK, motif } from './marks'
-import type { Friend, KeepOut, Rng, Scene, SceneOpts, SiteStats, Spot, Zone } from './types'
+import type { Guest, KeepOut, Rng, Scene, SceneOpts, SiteStats, Spot, Zone } from './types'
 
 export const PER = 20
 /** Picture size inside a stamp, and the stamp itself. */
@@ -78,9 +77,27 @@ function scatter(n: number, r: Rng, z: Zone, xs: number[] | null, ex: KeepOut[] 
   }
   return P
 }
-/** `lamp` is the colour behind the motif when it glows in both themes. */
-const badge = (f: Friend, x: number, y: number, s: number, lamp?: string) =>
-  `<g transform="translate(${n1(x)} ${n1(y)}) scale(${s})"${lamp ? ` style="--st-paper:${lamp}"` : ''}><circle r="27" fill="${PAPER}"/><g class="vs" style="--c:${lamp ? DAY_INK[f.ink] : INK[f.ink]};stroke-width:2.400">${motif(f, 0.92)}</g></g>`
+/** An avatar in a ring of its owner's colour. */
+const medal = (g: Guest, s = 1) =>
+  `<g transform="scale(${s})"><circle r="29.500" fill="${g.a}"/><circle r="27" fill="#fff"/>${g.face}</g>`
+/** The string of flags between two people, in both their colours. */
+const bunting = (pair: NonNullable<SceneOpts['pair']>, size: number, tie: string) => {
+  const [p, q] = pair
+  const sag = 46 * size
+  const cx = (p.x + q.x) / 2
+  const cy = (p.y + q.y) / 2 + sag
+  const at2 = (t: number) => [
+    (1 - t) ** 2 * p.x + 2 * t * (1 - t) * cx + t * t * q.x,
+    (1 - t) ** 2 * p.y + 2 * t * (1 - t) * cy + t * t * q.y
+  ]
+  const flags = [0.26, 0.34, 0.42, 0.5, 0.58, 0.66, 0.74].map((t, i) => {
+    const [x, y] = at2(t)
+    const turn = (Math.atan2(at2(t + 0.01)[1] - y, at2(t + 0.01)[0] - x) * 180) / Math.PI
+    const g = (i % 2 ? q : p).guest
+    return at(x, y, size, `<path d="M-7 0H7L0 13Z" fill="${g.a}"/>`, turn)
+  })
+  return `<path d="M${n1(p.x)} ${n1(p.y)}Q${n1(cx)} ${n1(cy)} ${n1(q.x)} ${n1(q.y)}" fill="none" stroke="${tie}" stroke-width="${n1(1.5 * size)}"/>${flags.join('')}`
+}
 
 export const SCENES: Record<string, Scene> = {
   '2026-01': {
@@ -176,8 +193,8 @@ export const SCENES: Record<string, Scene> = {
     rot: 22,
     line: (p, W, H) =>
       `<path d="M${n1(p.x)} ${n1(p.y)}Q${n1(p.x - 6)} ${n1(mix(p.y, H * 0.9, 0.6))} ${n1(p.x - 26)} ${n1(H * 0.9)}" fill="none" stroke="#fff" stroke-width=".6" opacity=".75"/>`,
-    hero: (f, x, y, W, H) =>
-      `<path d="M${x} ${y + 50}Q${x - 8} ${H * 0.8} ${x - 46} ${H * 0.9}" fill="none" stroke="#fff" stroke-width="1.200"/><g transform="translate(${x} ${y}) rotate(12)"><path d="M0 58C14 70-10 80 4 94S-6 112 4 124" fill="none" stroke="#fe6a4a" stroke-width="3"/><path d="M-5 74l12 6v-9ZM-4 96l12 5v-9Z" fill="#ffbf3c"/><path d="M0-58 46-4 0 60-46-4Z" fill="#fe6a4a"/><path d="M0-58 46-4H0ZM0 60-46-4H0Z" fill="#ffbf3c"/></g>${badge(f, x + 1, y - 2, 0.95)}`
+    hero: (g) =>
+      `<g transform="rotate(9)"><path d="M0 58C14 70-10 80 4 94S-6 112 4 124" fill="none" stroke="${g.a}" stroke-width="3"/><path d="M-5 74l12 6v-9ZM-4 96l12 5v-9Z" fill="${g.b}"/><path d="M0-62 50-4 0 64-50-4Z" fill="${g.a}"/><path d="M0-62 50-4H0ZM0 64-50-4H0Z" fill="${g.b}"/></g>${medal(g)}`
   },
   '2026-05': {
     night: {
@@ -218,8 +235,8 @@ export const SCENES: Record<string, Scene> = {
       ])
       return tulip(...c)
     },
-    hero: (f, x, y) =>
-      `<g transform="translate(${x} ${y + 64})"><path d="M0 60V-30" stroke="#1f7a4d" stroke-width="7"/><path d="M0 46C-30 40-38 14-38-2-16 6 0 22 0 46ZM0 50C28 44 34 24 34 10 14 16 0 28 0 50Z" fill="#2f9a5f"/><path d="M-46-118-20-92 0-128 20-92 46-118V-70A46 46 0 0 1-46-70Z" fill="#fe6a4a"/><path d="M-20-92 0-128 20-92 18-30H-18Z" fill="#ff9179"/></g>${badge(f, x, y - 8, 0.95)}`
+    hero: (g) =>
+      `<g transform="translate(0 72)"><path d="M0 130V-30" stroke="#1f7a4d" stroke-width="7"/><path d="M0 86C-30 80-38 54-38 38-16 46 0 62 0 86ZM0 90C28 84 34 64 34 50 14 56 0 68 0 90Z" fill="#2f9a5f"/><path d="M-46-118-20-92 0-128 20-92 46-118V-70A46 46 0 0 1-46-70Z" fill="${g.a}"/><path d="M-20-92 0-128 20-92 18-30H-18Z" fill="${g.b}"/></g>${medal(g)}`
   },
   '2026-06': {
     night: { lit: { '#ffbf3c': '#f6efd2' }, stars: 0.5 },
@@ -246,8 +263,8 @@ export const SCENES: Record<string, Scene> = {
       ])
       return balloon(...k, '#5b3522')
     },
-    hero: (f, x, y) =>
-      `<g transform="translate(${x} ${y + 26}) scale(5)">${balloon('#fe6a4a', '#ff9179', '#5b3522')}<path d="M-10-8.500C-10-6-8.500-4-6.500-2H6.500C8.500-4 10-6 10-8.500Z" fill="#2d3272" opacity=".0"/></g>${badge(f, x, y - 18, 0.98)}`
+    hero: (g) =>
+      `<g transform="translate(0 44) scale(5)">${balloon(g.a, g.b, '#5b3522')}</g>${medal(g)}`
   },
   '2026-07': {
     night: {},
@@ -289,8 +306,7 @@ export const SCENES: Record<string, Scene> = {
           ['#fe6a4a', '#ffbf3c']
         ])
       ),
-    hero: (f, x, y) =>
-      `<g transform="translate(${x} ${y}) rotate(11)">${parasol(56, '#fff', INK[f.ink])}</g>${badge(f, x, y, 1.02)}`
+    hero: (g) => `<g transform="rotate(11)">${parasol(56, '#fff', g.a)}</g>${medal(g)}`
   },
   '2026-08': {
     night: { k: 0.15 },
@@ -313,8 +329,8 @@ export const SCENES: Record<string, Scene> = {
       const c = pickc(r, ['#fff', '#fff', '#ffe9a8', '#c9f5e6'])
       return `<path d="M-1 .3 17-9.500-.2 1.500Z" fill="${c}" opacity=".7"/><circle r="1.500" fill="${c}"/>`
     },
-    hero: (f, x, y, W) =>
-      `<path d="M${x - 20} ${y + 20}L${W + 10} ${y - 110}V${y - 72}L${x + 14} ${y + 26}Z" fill="#ffe9a8" opacity=".38"/><path d="M${x - 10} ${y - 20}L${W + 10} ${y - 98}V${y - 86}L${x + 20} ${y + 12}Z" fill="#fff" opacity=".55"/><circle cx="${x}" cy="${y}" r="46" fill="#ffe9a8" opacity=".3"/><circle cx="${x}" cy="${y}" r="37" fill="#ffe9a8"/>${badge(f, x, y, 1.08)}`
+    hero: (g) =>
+      `<path d="M-20 20L112-92V-62L14 26Z" fill="${g.b}" opacity=".42"/><path d="M-10-20L112-82V-72L20 12Z" fill="#fff" opacity=".55"/><circle r="46" fill="${g.b}" opacity=".3"/><circle r="37" fill="${g.b}"/>${medal(g)}`
   },
   '2026-09': {
     night: { k: 0 },
@@ -346,8 +362,8 @@ export const SCENES: Record<string, Scene> = {
     size: (p, z, r) => 0.6 + r() * 0.62,
     sort: 'size',
     u: (p, r) => lantern(pickc(r, ['#ff9b4a', '#ffb35c', '#ff8438', '#ffc678'])),
-    hero: (f, x, y) =>
-      `<circle cx="${x}" cy="${y}" r="78" fill="#ffb347" opacity=".2"/><g transform="translate(${x} ${y + 8}) scale(7)"><path d="M-6.500-8.500Q0-11.500 6.500-8.500L7.600 5Q0 7.600-7.600 5Z" fill="#ff9b4a"/><path d="M-2.500-9.800Q0-10.200 2.500-9.800L3 6.200Q0 6.700-3 6.200Z" fill="#ffc678"/><path d="M-7.600 5Q0 7.600 7.600 5L7 7Q0 9.600-7 7Z" fill="#c8481c"/></g>${badge(f, x, y - 6, 1, '#fff6dc')}`
+    hero: (g) =>
+      `<circle r="78" fill="#ffb347" opacity=".2"/><g transform="translate(0 14) scale(7)"><path d="M-6.500-8.500Q0-11.500 6.500-8.500L7.600 5Q0 7.600-7.600 5Z" fill="${g.a}"/><path d="M-2.500-9.800Q0-10.200 2.500-9.800L3 6.200Q0 6.700-3 6.200Z" fill="${g.b}"/><path d="M-7.600 5Q0 7.600 7.600 5L7 7Q0 9.600-7 7Z" fill="#c8481c"/></g>${medal(g)}`
   },
   '2026-10': {
     night: { k: 0.3 },
@@ -380,8 +396,7 @@ export const SCENES: Record<string, Scene> = {
     s: 1,
     size: (p, z) => mix(0.82, 1.2, (p.y - z.y0) / (z.y1 - z.y0)),
     u: (p, r) => fan(r),
-    hero: (f, x, y, W, H, o) =>
-      `<g transform="translate(${o.sx ?? 0} ${(o.sy ?? 0) + 4 * (o.sk ?? 1)}) scale(${(o.sk ?? 1) * 1.05})"><g class="vs" style="--c:${INK[f.ink]};stroke-width:2.200">${motif(f, 1.16)}</g></g>`
+    hero: (g) => medal(g)
   },
   '2026-11': {
     night: { k: 0.4 },
@@ -442,8 +457,8 @@ export const SCENES: Record<string, Scene> = {
     u: (p, r) =>
       skater(r, pickc(r, ['#fe6a4a', '#2d3272', '#14806a', '#d8304f', '#7446b8', '#ffbf3c'])),
     fg: (W, H, r) => dots(46, W, H, r, '#fff', 0.7, 1.8),
-    hero: (f, x, y) =>
-      `<ellipse cx="${x}" cy="${y}" rx="66" ry="50" fill="#d9ecfc"/><ellipse cx="${x}" cy="${y}" rx="66" ry="50" fill="none" stroke="#fff" stroke-width="3.500"/><ellipse cx="${x}" cy="${y}" rx="59" ry="44" fill="none" stroke="#fff" stroke-width="1.500"/><g transform="translate(${x} ${y}) scale(1.75 1.45)"><g class="vs" style="--c:#fff;stroke-width:3.400" transform="translate(.7 1.100)">${motif(f, 0.92)}</g><g class="vs" style="--c:${DAY_INK[f.ink]};stroke-width:2">${motif(f, 0.92)}</g></g>`
+    hero: (g) =>
+      `<ellipse cy="4" rx="42" ry="35" fill="#d9ecfc"/><ellipse cy="4" rx="42" ry="35" fill="none" stroke="#fff" stroke-width="2.500"/>${medal(g)}`
   }
 }
 // before analytics existed there is nobody to count, so the first friend walks in alone
@@ -463,8 +478,8 @@ SCENES.solo = {
     pine(W * 0.1, H * 0.86, 1.7) +
     pine(W * 0.2, H * 0.9, 1.2) +
     pine(W * 0.92, H * 0.87, 1.5),
-  hero: (f, x, y) =>
-    `<circle cx="${x}" cy="${y}" r="74" fill="#fff3cf" opacity=".12"/><circle cx="${x}" cy="${y}" r="56" fill="#fff3cf" opacity=".2"/><circle cx="${x}" cy="${y}" r="42" fill="#fdf0c6"/>${badge(f, x, y, 1.2, '#fdf0c6')}`
+  hero: (g) =>
+    `<circle r="62" fill="#fff3cf" opacity=".12"/><circle r="48" fill="#fff3cf" opacity=".22"/><circle r="37" fill="#fdf0c6"/>${medal(g)}`
 }
 
 export const daysIn = (m: string) => new Date(+m.slice(0, 4), +m.slice(5), 0).getDate()
@@ -585,6 +600,14 @@ export function drawScene(key: string, days: number[] | null, o: SceneOpts = {})
     units = night(units, 0.2)
     lines = night(lines, 0.5)
   }
-  const hero = o.hero && c.hero ? c.hero(o.hero, o.hx ?? W / 2, o.hy ?? H / 2, W, H, o) : ''
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}${lines}${units}${hero}${c.fg ? c.fg(W, H, r) : ''}</svg>`
+  const size = o.size ?? 1
+  const people = (o.pair ?? [])
+    .map(
+      ({ guest, x, y }) =>
+        `<g transform="translate(${n1(x)} ${n1(y)}) scale(${size})">${c.hero ? c.hero(guest) : medal(guest)}</g>`
+    )
+    .join('')
+  // on the October stage both are already on one screen
+  const tie = o.pair && !o.sx ? bunting(o.pair, size, o.tie ?? '#fff') : ''
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}${lines}${units}${tie}${people}${c.fg ? c.fg(W, H, r) : ''}</svg>`
 }

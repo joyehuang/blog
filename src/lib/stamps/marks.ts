@@ -128,6 +128,9 @@ export const lookFor = (host: string, index: number) => {
   return { motif: look?.[0] ?? null, ink: look?.[1] ?? INKS[index % INKS.length] }
 }
 
+/** File name of a friend's avatar data under /links/faces/. */
+export const faceSlug = (host: string) => host.replaceAll('/', '-')
+
 export const motif = (f: Friend, s = 1) =>
   f.motif
     ? `<g class="mo" transform="scale(${s})">${MOTIFS[f.motif]}</g>`
@@ -148,6 +151,15 @@ const FRAMES: string[] = [
 export const mark = (f: Friend, id = nextId('p')) => {
   const host = f.host.toUpperCase()
   return `<g class="vs" style="--c:${INK[f.ink]};stroke-width:2">${FRAMES[f.i % 4].replace('/>', ` fill="${PAPER}"/>`)}<path id="${id}" fill="none" stroke="none" d="M-24.500 0A24.500 24.500 0 0 1 24.500 0"/><text font-size="${fit(host, 58, 6.8)}" font-weight="700"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(host)}</textPath></text><g transform="translate(0 -5)" style="stroke-width:2.600">${motif(f, 0.5)}</g><text y="15.500" text-anchor="middle" font-size="8.600" font-weight="800">${f.since.slice(5).replace('-', '.')}</text></g>`
+}
+
+/** The postmark that joins the two stamps of a share card: both addresses around one date. */
+export const seal = (f: Friend, home: string) => {
+  const top = nextId('p')
+  const bottom = nextId('p')
+  const around = (id: string, value: string) =>
+    `<text font-size="${fit(value, 60, 6.6)}" font-weight="700"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${esc(value)}</textPath></text>`
+  return `<g class="vs" style="--c:${INK[f.ink]};stroke-width:2">${FRAMES[f.i % 4].replace('/>', ` fill="${PAPER}"/>`)}<path id="${top}" fill="none" stroke="none" d="M-24.500 0A24.500 24.500 0 0 1 24.500 0"/><path id="${bottom}" fill="none" stroke="none" d="M-29.200 0A29.200 29.200 0 0 0 29.200 0"/>${around(top, f.host.toUpperCase())}${around(bottom, home.toUpperCase())}<g transform="translate(0 -6.500)" style="stroke-width:2.600">${motif(f, 0.42)}</g><text y="11" text-anchor="middle" font-size="7" font-weight="800">${f.since.replaceAll('-', '.')}</text></g>`
 }
 
 /** Rubber-stamp ink: speckled fill and a slightly wobbly edge. */

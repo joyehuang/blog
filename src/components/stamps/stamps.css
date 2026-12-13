@@ -577,9 +577,33 @@
   gap: 36px;
   padding: 28px;
 }
-.st-dialog[data-kind='month'] .st-body,
-.st-dialog[data-shape='wide'] .st-body {
+.st-dialog[data-kind='month'] .st-body {
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+/* The share card speaks for itself: the dialog is the card and a row of buttons. */
+.st-dialog[data-kind='friend'] {
+  width: fit-content;
+  max-width: 94vw;
+}
+.st-dialog[data-kind='friend'] .st-body {
+  grid-template-columns: auto;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 24px 20px;
+}
+.st-count {
+  display: none;
+  align-items: center;
+  height: 56px;
+  margin: 0;
+  padding: 0 24px;
+  font-weight: 500;
+}
+.st-dialog[data-kind='friend'] .st-count {
+  display: flex;
+}
+.st-dialog[data-kind='friend'] .st-close {
+  top: 6px;
 }
 .st-close {
   position: absolute;
@@ -623,14 +647,17 @@
   background: #fe6a4a;
   vertical-align: middle;
 }
-.st-card > svg {
+.st-dialog[data-kind='friend'] .st-card {
+  justify-self: center;
+}
+.st-dialog[data-kind='friend'] .st-card > svg {
   display: block;
   width: auto;
-  height: min(80vh, 680px);
+  height: clamp(380px, 94vh - 212px, 760px);
   border-radius: 6px;
 }
 .st-dialog[data-kind='friend'][data-shape='wide'] .st-card > svg {
-  width: 100%;
+  width: min(940px, 94vw - 50px);
   height: auto;
 }
 .st-picture svg {
@@ -820,21 +847,6 @@ a.st-top:hover {
   -webkit-line-clamp: 2;
 }
 
-.st-note {
-  margin: 18px 0 0;
-  padding: 14px 16px;
-  border-radius: 8px;
-  background: hsl(var(--muted));
-}
-.st-note figcaption {
-  margin-top: 4px;
-  color: hsl(var(--muted-foreground));
-  font-size: 0.875rem;
-}
-.st-since {
-  margin-top: 18px;
-  color: hsl(var(--muted-foreground));
-}
 .st-visit {
   display: inline-flex;
   align-items: center;
@@ -845,13 +857,37 @@ a.st-top:hover {
   text-underline-offset: 4px;
   overflow-wrap: anywhere;
 }
-.st-since + .st-btn {
-  margin-top: 10px;
+.st-dialog[data-kind='friend'] .st-side {
+  align-items: stretch;
+  /* the card sets the width, these lines wrap inside it */
+  width: 0;
+  min-width: 100%;
 }
-.st-share {
-  width: 100%;
-  margin-top: auto;
-  padding-top: 24px;
+.st-foot {
+  display: flex;
+  gap: 4px 20px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.st-foot p {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.st-foot .st-visit {
+  flex: none;
+}
+.st-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.st-btn-icon {
+  width: 44px;
+  padding: 0;
 }
 .st-seg {
   display: inline-flex;
@@ -860,8 +896,8 @@ a.st-top:hover {
   background: hsl(var(--muted));
 }
 .st-seg button {
-  min-height: 44px;
-  padding: 0 18px;
+  min-height: 38px;
+  padding: 0 14px;
   border-radius: 8px;
   color: hsl(var(--muted-foreground));
   transition:
@@ -875,14 +911,13 @@ a.st-top:hover {
 }
 .st-acts {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
 }
-.st-msg {
-  min-height: 1.5em;
-  margin-top: 8px;
-  color: hsl(var(--muted-foreground));
+.st-foot:has(.st-msg:not(:empty)) .st-line {
+  display: none;
+}
+.st-foot .st-msg:not(:empty) {
+  color: hsl(var(--foreground));
 }
 
 @container (max-width: 519.98px) {
@@ -904,9 +939,19 @@ a.st-top:hover {
   }
 }
 @media (max-width: 768px) {
-  .st-dialog .st-body,
-  .st-dialog[data-kind='month'] .st-body,
-  .st-dialog[data-shape='wide'] .st-body {
+  .st-dialog[data-kind='friend'] .st-body {
+    padding: 0 14px 14px;
+  }
+  .st-count {
+    padding: 0 14px;
+  }
+  .st-acts {
+    flex: 1 0 100%;
+  }
+  .st-acts .st-btn:not(.st-btn-icon) {
+    flex: 1;
+  }
+  .st-dialog[data-kind='month'] .st-body {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     /* the close button sits above the picture */
@@ -921,12 +966,10 @@ a.st-top:hover {
   .st-strip .tick {
     font-size: 11.5px;
   }
-  .st-card > svg {
-    width: 100%;
+  .st-dialog[data-kind='friend'] .st-card > svg,
+  .st-dialog[data-kind='friend'][data-shape='wide'] .st-card > svg {
+    width: calc(94vw - 30px);
     height: auto;
-  }
-  .st-share {
-    margin-top: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

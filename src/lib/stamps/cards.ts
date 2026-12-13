@@ -1,18 +1,64 @@
 /**
- * Share cards: one big stamp per friend. The picture is the month they came,
- * and every visitor of that exact day is drawn in it.
+ * Share cards: two stamps printed side by side and never torn apart, the friend's
+ * blog on the left and this one on the right. One picture runs across both, each
+ * half is tinted with its owner's colour, and a single postmark joins the seam.
+ * The picture is the month they met; every visitor of that exact day is in it.
  */
-import { fit, INK_DIM, INK_TEXT, mix, n1, nextId, nf, PAPER, perf, svg, text, wid } from './draw'
-import { INK, INK_FILTER, mark, MARK_CSS, NIGHT_VARS } from './marks'
+import { lighter } from './colour'
+import { esc, fit, INK_DIM, INK_TEXT, n1, nextId, nf, PAPER, perf, svg, text, wid } from './draw'
+import { DAY_INK, INK, INK_FILTER, MARK_CSS, motif, NIGHT_VARS, seal } from './marks'
 import { drawScene, SCENES } from './scenes'
-import type { DayRow, Friend, SceneOpts, StampsData } from './types'
+import type { DayRow, Face, Friend, Guest, SceneOpts, StampsData } from './types'
 
 const BOLD = 'font-weight="700"'
 const FG = `fill="${INK_TEXT}"`
 const DIM = `fill="${INK_DIM}"`
 /** Behind every night card; the day cards take a colour from their picture. */
 const NIGHT_DEEP = '#0c0f24'
+/** This site's half of the card. */
+const HOME = {
+  name: 'Joye Blog',
+  intro: 'Stay hungry, stay foolish',
+  host: 'joyehuang.me',
+  color: '#fe6a4a',
+  light: '#ffbf3c'
+}
 export const CARD_SIZE = { tall: [1080, 1440], wide: [1200, 630] } as const
+
+/** Where things go on each card, in pixels; `zoom` is the size of a scene unit. */
+const LAYOUT = {
+  tall: {
+    sheet: [40, 40, 1000, 1360],
+    hole: [40, 13],
+    art: [84, 84, 912, 900],
+    zoom: 2.2,
+    seal: [540, 992, 4],
+    name: [1200, 64],
+    intro: [1252, 27, 36, 2],
+    host: [1348, 28],
+    text: 398
+  },
+  wide: {
+    sheet: [24, 23, 1152, 584],
+    hole: [32, 10],
+    art: [56, 55, 1088, 386],
+    zoom: 1.9,
+    seal: [600, 452, 2.55],
+    name: [496, 42],
+    intro: [524, 18, 24, 2],
+    host: [579, 20],
+    text: 416
+  }
+} as const
+
+export interface CardLook {
+  dark: boolean
+  /** Avatars; a missing one is replaced by the friend's motif */
+  friend: Face | null
+  joye: Face | null
+  /** data: URL; exported images cannot load the page's web font */
+  font?: string
+}
 
 /** Break text at `w` ems; CJK anywhere, latin at words, never before punctuation. */
 const wrap = (s: string, w: number, max = 2) => {
@@ -24,134 +70,158 @@ const wrap = (s: string, w: number, max = 2) => {
   }
   if (out.length > max) {
     out.length = max
+    while (wid(out[max - 1]) > w - 1) out[max - 1] = [...out[max - 1]].slice(0, -1).join('')
     out[max - 1] = out[max - 1].trimEnd() + '…'
   }
   return out
 }
-const lines = (x: number, y: number, size: number, lh: number, arr: string[], attr: string) =>
-  arr.map((l, i) => text(x, y + i * lh, size, l, attr)).join('')
+
+const portrait = (src: string) => {
+  const id = nextId('face')
+  return `<clipPath id="${id}"><circle r="25"/></clipPath><image href="${esc(src)}" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`
+}
 
 export function createCards(data: StampsData) {
   const byDay: Record<string, DayRow> = Object.fromEntries(data.stats.days.map((d) => [d[0], d]))
+  const firstDay = data.stats.days[0][0]
 
-  /** Friends who came before analytics existed get a scene of their own. */
+  /** The month's scene and the visitors of the day; before analytics, a quiet night in the snow. */
   const dayOf = (f: Friend) => {
-    const row = byDay[f.since]
-    const key = row && SCENES[f.since.slice(0, 7)] ? f.since.slice(0, 7) : 'solo'
-    return { key, n: key === 'solo' ? 1 : row[1], scene: SCENES[key] }
+    const key = f.since < firstDay ? 'solo' : `2026-${f.since.slice(5, 7)}`
+    return { key, n: byDay[f.since]?.[1] ?? 0, scene: SCENES[key] }
   }
 
   const story = (f: Friend) => {
-    const { key, n, scene } = dayOf(f)
-    return key === 'solo'
-      ? '那时网站还没装统计，雪地里只画得出这一位朋友。'
-      : `画里的 ${nf(n)} ${scene.word}，就是那天来过的 ${nf(n)} 位访客。`
+    const { n, scene } = dayOf(f)
+    return n ? `画里的 ${nf(n)} ${scene.word}，就是那天来过的 ${nf(n)} 位访客。` : ''
   }
 
-  const picture = (f: Friend, W: number, H: number, wide: boolean, dark: boolean) => {
-    const { key, n } = dayOf(f)
+  const picture = (f: Friend, shape: 'tall' | 'wide', pair: [Guest, Guest], dark: boolean) => {
+    const { key, n, scene } = dayOf(f)
     const month = key.slice(5)
-    const density = Math.max(0.8, Math.min(1.9, Math.sqrt((W * H * 0.7) / n) / 26))
-    const boost: Record<string, number> = { '07': 1.65, '09': 1.2, '10': 1.35 }
-    const o: SceneOpts & { hx: number; hy: number } = {
+    const wide = shape === 'wide'
+    const { art, zoom } = LAYOUT[shape]
+    const W = art[2] / zoom
+    const H = art[3] / zoom
+    const boost: Record<string, number> = { '07': 1.5, '09': 1.15, '10': 1.3 }
+    const density = Math.max(0.7, Math.min(1.8, Math.sqrt((W * H * 0.55) / Math.max(n, 1)) / 26))
+    // a tulip and a kite are taller than they are wide
+    const tallSize: Record<string, number> = { '05': 1.42, '06': 1.72, '07': 1.62, '09': 1.62 }
+    const wideSize: Record<string, number> = {
+      '04': 1.22,
+      '05': 0.94,
+      '06': 1.3,
+      '07': 1.3,
+      '09': 1.2,
+      '12': 1.3
+    }
+    const size = wide ? (wideSize[month] ?? 1.5) : (tallSize[month] ?? 1.66)
+    const y = H * ({ '05': 0.45, '12': 0.6, '06': 0.46 }[month] ?? (wide ? 0.47 : 0.42))
+    const step = H * (wide ? 0.03 : 0.045)
+    const x = wide ? 0.22 : 0.25
+    const o: SceneOpts = {
       W,
       H,
       n,
-      hero: f,
       card: true,
       night: dark,
-      k: key === 'solo' ? 1 : density * (boost[month] ?? 1),
+      k: density * (boost[month] ?? 1),
       salt: f.i * 97,
-      hx: W * 0.5,
-      hy: H * 0.47,
-      hz: wide ? 0.2 : 0.24
-    }
-    if (key === 'solo') Object.assign(o, { hx: W * 0.6, hy: H * 0.36 })
-    if (month === '05') Object.assign(o, { hz: 0.3, hy: H * (wide ? 0.5 : 0.46) })
-    if (month === '08') Object.assign(o, { hx: W * 0.4, hy: H * 0.42 })
-    if (month === '09') Object.assign(o, { hx: W * 0.42, hy: H * 0.46 })
-    if (month === '10')
-      Object.assign(o, {
-        sx: W / 2,
-        sy: H * (wide ? 0.29 : 0.28),
-        sk: wide ? 1.35 : 1.75,
-        hz: wide ? 0.56 : 0.52
-      })
-    if (month === '12') Object.assign(o, { hz: 0.3, hy: mix(H * 0.3 + 14, H, 0.5) })
-    if (key !== 'solo' && month !== '10') {
-      const r = { '05': 62, '06': 88, '12': 76 }[month] ?? 72
-      o.ex = [
-        { r, x: o.hx, y: o.hy },
-        { x0: 0, x1: W * 0.36, y0: 0, y1: H * (wide ? 0.27 : 0.2) }
+      hz: wide ? 0.2 : 0.24,
+      size,
+      tie: dark ? '#fff' : scene.tx,
+      pair: [
+        { guest: pair[0], x: W * x, y: y - step },
+        { guest: pair[1], x: W * (1 - x), y: y + step }
       ]
-      if (month === '05') o.ex.push({ x0: o.hx - 30, x1: o.hx + 30, y0: o.hy, y1: o.hy + 130 })
     }
+    if (month === '05') o.hz = 0.3
+    if (month === '12') o.hz = 0.3
+    if (month === '10') {
+      const sk = wide ? 1.75 : 2.5
+      Object.assign(o, { sx: W / 2, sy: H * (wide ? 0.4 : 0.3), sk, hz: wide ? 0.72 : 0.56 })
+      o.size = wide ? 1.5 : 1.95
+      const gap = 30 * sk
+      const line = o.sy! + 4 * sk
+      o.pair![0] = { guest: pair[0], x: W / 2 - gap, y: line }
+      o.pair![1] = { guest: pair[1], x: W / 2 + gap, y: line }
+    } else {
+      const [a, b] = o.pair!
+      const r = ({ '05': 52, '06': 60, '09': 58 }[month] ?? 58) * size
+      o.ex = [
+        { r, x: a.x, y: a.y },
+        { r, x: b.x, y: b.y },
+        // the string between them, and the postmark on the seam
+        { x0: a.x, x1: b.x, y0: y - 8, y1: y + 46 * size },
+        { r: 36 * (LAYOUT[shape].seal[2] / zoom), x: W / 2, y: H }
+      ]
+    }
+    if (key === 'solo') o.n = 2
     return drawScene(key, null, o)
   }
 
-  const jojo = (x: number, y: number, s: number) =>
-    data.jojo
-      ? `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="190 160 900 900" overflow="visible">${data.jojo}</svg>`
-      : ''
-
-  const body = (f: Friend, tall: boolean, filter: string, dark: boolean) => {
+  const body = (f: Friend, shape: 'tall' | 'wide', filter: string, look: CardLook) => {
     const { scene } = dayOf(f)
-    const deep = dark ? NIGHT_DEEP : scene.deep
-    const tx = dark ? '#fff' : scene.tx
-    const postmark = (x: number, y: number, s: number) =>
-      `<g class="pm" style="--ink:${INK[f.ink]}"><g transform="translate(${x} ${y}) rotate(-13) scale(${s})"><g class="ink" filter="url(#${filter})">${mark(f)}</g></g></g>`
-    const title = (x: number, y: number, s: number) =>
-      text(x, y, s, 'Joye Blog', `${BOLD} fill="${tx}"`) +
-      text(x, y + s * 1.25, s * 0.78, `第 ${f.i + 1} 位朋友`, `font-weight="500" fill="${tx}"`)
-    const date = `${f.since.replaceAll('-', '.')} 抵达。`
-    const intro = f.intro || '刚刚抵达'
-    if (tall) {
-      const footer = date + story(f)
+    const at = LAYOUT[shape]
+    const [w, h] = CARD_SIZE[shape]
+    const deep = look.dark ? NIGHT_DEEP : scene.deep
+    const own = look.friend?.color || DAY_INK[f.ink]
+    const pair: [Guest, Guest] = [
+      {
+        face: look.friend
+          ? portrait(look.friend.src)
+          : `<g class="vs" style="--c:${DAY_INK[f.ink]};--st-paper:#fff;stroke-width:2.400">${motif(f, 0.86)}</g>`,
+        a: own,
+        b: lighter(own)
+      },
+      { face: look.joye ? portrait(look.joye.src) : '', a: HOME.color, b: HOME.light }
+    ]
+    const [sx, sy, sw, sh] = at.sheet
+    const half = sw / 2
+    const tint = (x: number, colour: string) =>
+      look.dark
+        ? `<rect x="${x}" y="${sy}" width="${half}" height="${sh}" fill="${NIGHT_DEEP}"/><rect x="${x}" y="${sy}" width="${half}" height="${sh}" fill="${colour}" opacity=".27"/>`
+        : `<rect x="${x}" y="${sy}" width="${half}" height="${sh}" fill="${colour}" opacity=".13"/>`
+
+    // both halves carry the same three lines, mirrored around the seam
+    const side = (x: number, anchor: string, name: string, intro: string, host: string) => {
+      const attr = `text-anchor="${anchor}"`
+      const [iy, size, lh, max] = at.intro
       return (
-        `<rect width="1080" height="1440" fill="${deep}"/><rect x="40" y="40" width="1000" height="1360" fill="${PAPER}"/>` +
-        perf(40, 40, 1000, 1360, 1, 1, deep, 40, 13) +
-        `<g transform="translate(88 88) scale(2.2)">${picture(f, 411, 418, false, dark)}</g>` +
-        title(122, 152, 40) +
-        text(90, 1118, fit(f.name, 600, 100), f.name, `${BOLD} ${FG} letter-spacing="-1"`) +
-        lines(92, 1176, 34, 46, wrap(intro, 21), DIM) +
-        text(92, 1290, 30, f.host, `${BOLD} ${FG}`) +
-        text(92, 1336, fit(footer, 724, 24), footer, DIM) +
-        jojo(862, 1166, 120) +
-        text(922, 1336, 22, 'joyehuang.me', `${BOLD} ${FG} text-anchor="middle"`) +
-        postmark(838, 1000, 4.3)
+        text(x, at.name[0], fit(name, at.text, at.name[1]), name, `${BOLD} ${FG} ${attr}`) +
+        wrap(intro, at.text / size, max)
+          .map((l, i) => text(x, iy + i * lh, size, l, `${DIM} ${attr}`))
+          .join('') +
+        text(x, at.host[0], fit(host, at.text, at.host[1]), host, `${BOLD} ${FG} ${attr}`)
       )
     }
-    const probe = wrap(intro, 16, 9)
-    const small = probe.length > 2 || (probe.length === 2 && wid(probe[1]) < 4)
+    const edge = at.art[0] + 8
+    const [step, R] = at.hole
+    const [px, py, ps] = at.seal
     return (
-      `<rect width="1200" height="630" fill="${deep}"/><rect x="24" y="23" width="1152" height="584" fill="${PAPER}"/>` +
-      perf(24, 23, 1152, 584, 1, 1, deep, 32, 10) +
-      `<g transform="translate(58 57) scale(1.72)">${picture(f, 366, 300, true, dark)}</g>` +
-      title(82, 102, 29) +
-      text(726, 128, fit(f.name, 400, 66), f.name, `${BOLD} ${FG} letter-spacing="-.5"`) +
-      (small
-        ? lines(728, 168, 21, 29, wrap(intro, 20), DIM)
-        : lines(728, 172, 25, 35, probe, DIM)) +
-      text(728, 256, 24, f.host, `${BOLD} ${FG}`) +
-      text(728, 306, 21, date, DIM) +
-      lines(728, 336, 21, 30, story(f).split(/(?<=，)/), DIM) +
-      jojo(1010, 436, 100) +
-      text(1060, 566, 20, 'joyehuang.me', `${BOLD} ${FG} text-anchor="middle"`) +
-      postmark(756, 492, 2.9)
+      `<rect width="${w}" height="${h}" fill="${deep}"/><rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" fill="${PAPER}"/>` +
+      tint(sx, own) +
+      tint(sx + half, HOME.color) +
+      `<g transform="translate(${at.art[0]} ${at.art[1]}) scale(${at.zoom})">${picture(f, shape, pair, look.dark)}</g>` +
+      perf(sx, sy, half, sh, 2, 1, deep, step, R) +
+      side(edge, 'start', f.name, f.intro, f.host) +
+      side(w - edge, 'end', HOME.name, HOME.intro, HOME.host) +
+      `<g class="pm" style="--ink:${INK[f.ink]}"><g transform="translate(${px} ${py}) rotate(-11) scale(${ps})"><g class="ink" filter="url(#${filter})">${seal(f, HOME.host)}</g></g></g>`
     )
   }
 
-  /** `font` is a data: URL; exported images cannot load the page's web font. */
-  const cardSvg = (f: Friend, tall: boolean, dark: boolean, font?: string) => {
-    const [w, h] = CARD_SIZE[tall ? 'tall' : 'wide']
+  const cardSvg = (f: Friend, tall: boolean, look: CardLook) => {
+    const shape = tall ? 'tall' : 'wide'
+    const [w, h] = CARD_SIZE[shape]
     const filter = nextId('ink')
-    const face = font ? `@font-face{font-family:Satoshi;src:url(${font});font-weight:300 900}` : ''
-    const css = font ? `<style>${face}${MARK_CSS}</style>` : ''
+    const css = look.font
+      ? `<style>@font-face{font-family:Satoshi;src:url(${look.font});font-weight:300 900}${MARK_CSS}</style>`
+      : ''
     return svg(
       w,
       h,
-      `<defs>${INK_FILTER(filter)}</defs>${css}${body(f, tall, filter, dark)}`,
-      `width="${n1(w)}" height="${n1(h)}"${dark ? ` style="${NIGHT_VARS}"` : ''} font-family="Satoshi, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif"`
+      `<defs>${INK_FILTER(filter)}</defs>${css}${body(f, shape, filter, look)}`,
+      `width="${n1(w)}" height="${n1(h)}"${look.dark ? ` style="${NIGHT_VARS}"` : ''} font-family="Satoshi, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif"`
     )
   }
   return { cardSvg, story }

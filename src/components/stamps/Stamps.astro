@@ -8,7 +8,6 @@ import stats from '@/data/site-stats.json'
 import { friends } from '@/lib/stamps/friends'
 import type { SiteStats, StampsData } from '@/lib/stamps/types'
 import { placeName } from '@/lib/stamps/world'
-import { renderJojoSvg } from '@jojo-web/static'
 
 import './stamps.css'
 
@@ -23,12 +22,8 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft))
 const data: StampsData = {
   stats: stats as unknown as SiteStats,
   posts,
-  friends,
-  jojo: __JOJO__
-    ? renderJojoSvg({ idPrefix: 'stamp-jojo', emotion: 'happy', size: 400, decorative: true })
-        .replace(/^<svg[^>]*>/, '')
-        .replace(/<\/svg>\s*$/, '')
-    : ''
+  // the avatar addresses are only needed while building
+  friends: friends.map((f) => ({ ...f, avatar: undefined }))
 }
 const places = data.stats.countries.map(([code, visitors]) => [placeName(code), visitors] as const)
 const json = JSON.stringify(data).replaceAll('<', '\\u003c')
@@ -59,6 +54,7 @@ const json = JSON.stringify(data).replaceAll('<', '\\u003c')
           stroke-linecap='round'></path>
       </svg>
     </button>
+    <p class='st-count' data-st='count'></p>
     <div class='st-body'>
       <div class='st-card' data-st='card'></div>
       <div class='st-side' data-st='side'></div>

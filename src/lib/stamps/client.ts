@@ -2,7 +2,8 @@
 import { mountApply } from './apply'
 import { CARD_SIZE, createCards } from './cards'
 import { at, esc, INK_DIM, INK_TEXT, jit, n1, nf, rng, stampPath, svg, text } from './draw'
-import { INK, mark } from './marks'
+import { loadFace, readFace, toPng } from './export'
+import { faceSlug, INK, mark } from './marks'
 import {
   balloon,
   daysIn,
@@ -22,8 +23,8 @@ import {
   unitCount,
   unitDays
 } from './scenes'
-import { createStamper, pause } from './stamper'
-import type { DayRow, Friend, StampsData } from './types'
+import { createStamper } from './stamper'
+import type { DayRow, Face, Friend, StampsData } from './types'
 import { LINE, placeName, worldMap } from './world'
 
 const SITE = 'https://www.joyehuang.me'
@@ -207,24 +208,43 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   /* ---------- friend card ---------- */
   let current = friends[friends.length - 1]
   let tall = true
+  const faces: { friend: Face | null; joye: Face | null } = { friend: null, joye: null }
   const show = (kind: string) => {
     dialog.dataset.kind = kind
     if (!dialog.open) dialog.showModal()
     dialog.scrollTop = 0
   }
   const drawCard = () => {
-    cardEl.innerHTML = cards.cardSvg(current, tall, dark)
+    cardEl.innerHTML = cards.cardSvg(current, tall, { dark, ...faces })
     dialog.dataset.shape = tall ? 'tall' : 'wide'
     sideEl
       .querySelectorAll<HTMLElement>('[data-tall]')
       .forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tall === '1') === tall)))
+    // ready before anyone asks: copying has to start inside the click
+    png = undefined
+    setTimeout(() => dialog.open && dialog.dataset.kind === 'friend' && void cardPng(), 700)
   }
-  const openFriend = (f: Friend, stampIt = true) => {
+  // a phone hands the picture straight to the app; a desktop browser cannot attach it
+  const canSend = () =>
+    matchMedia('(pointer: coarse)').matches &&
+    !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] })
+  const openFriend = async (f: Friend, stampIt = true) => {
     current = f
+    ;[faces.friend, faces.joye] = await Promise.all([
+      f.trial ? readFace(f.avatar ?? '') : loadFace(faceSlug(f.host)),
+      loadFace('joye')
+    ])
+    if (current !== f) return
     // "applied through the links page" is bookkeeping, not something to quote
     const note = /^通过友链申请/.test(f.note) ? '' : f.note
-    sideEl.innerHTML = `<p class="st-eyebrow">${f.trial ? '试盖' : `第 ${f.i + 1} 位朋友`}</p><h2>${esc(f.name)}</h2>${f.intro ? `<p class="st-lead">${esc(f.intro)}</p>` : ''}${note ? `<figure class="st-note"><blockquote>${esc(note)}</blockquote><figcaption>Joye</figcaption></figure>` : ''}<p class="st-since">${f.trial ? '申请通过后，这枚邮戳会盖在当月的邮票上。' : `${zhDate(f.since)}相识`}</p>${f.trial ? '' : `<a class="st-visit" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.host)}</a>`}<div class="st-share"><h3>分享卡</h3><div class="st-seg" role="group" aria-label="卡片比例"><button type="button" data-tall="1">竖版</button><button type="button" data-tall="0">横版</button></div><div class="st-acts"><button type="button" class="st-btn st-btn-main" data-act="save">保存图片</button><button type="button" class="st-btn" data-act="copy">复制文案</button></div><p class="st-msg" data-st="msg" role="status"></p></div>`
+    const unread = f.trial && f.avatar && !faces.friend
+    const line = unread
+      ? '你的头像暂时读不到，先用名字代替，申请通过后会换上。'
+      : note || cards.story(f)
+    sideEl.innerHTML = `<div class="st-foot"><p class="st-line">${esc(line)}</p><p class="st-msg" data-st="msg" role="status"></p>${f.trial ? '' : `<a class="st-visit" href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">去 ta 的站点</a>`}</div><div class="st-bar"><div class="st-seg" role="group" aria-label="卡片比例"><button type="button" data-tall="1">竖版</button><button type="button" data-tall="0">横版</button></div><div class="st-acts"><button type="button" class="st-btn st-btn-main" data-act="image">复制图片</button><button type="button" class="st-btn" data-act="send">${canSend() ? '分享' : '分享到 X'}</button><button type="button" class="st-btn st-btn-icon" data-act="save" aria-label="保存图片" title="保存图片"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 8.500 10 12.500 14 8.500M4 16.500H16"/></svg></button></div></div>`
     guestsEl.innerHTML = ''
+    dialog.setAttribute('aria-label', `${f.name}的分享卡`)
+    $('count').textContent = f.trial ? '试盖' : `第 ${f.i + 1} 位朋友`
     drawCard()
     show('friend')
     if (!f.trial) history.replaceState(null, '', `#${encodeURIComponent(f.host)}`)
@@ -233,65 +253,74 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     g?.classList.add('wait')
     setTimeout(() => g?.isConnected && stamper.press(g, cardEl), 260)
   }
+  let quiet = 0
+  /** Takes the place of the line under the card for a moment. */
   const say = (message: string) => {
     const msg = sideEl.querySelector('[data-st="msg"]')
     if (msg) msg.textContent = message
+    clearTimeout(quiet)
+    if (message) quiet = window.setTimeout(() => say(''), 8000)
   }
 
-  let font: Promise<string> | undefined
-  const loadFont = () =>
-    (font ??= fetch('/fonts/Satoshi-Variable.ttf')
-      .then((res) => res.blob())
-      .then(
-        (blob) =>
-          new Promise<string>((done, fail) => {
-            const reader = new FileReader()
-            reader.onload = () => done(String(reader.result))
-            reader.onerror = () => fail(reader.error)
-            reader.readAsDataURL(blob)
-          })
-      ))
+  let png: Promise<Blob> | undefined
+  const cardPng = () =>
+    (png ??= toPng(
+      (font) => cards.cardSvg(current, tall, { dark, ...faces, font }),
+      CARD_SIZE[tall ? 'tall' : 'wide']
+    ))
+  const copyImage = () => navigator.clipboard.write([new ClipboardItem({ 'image/png': cardPng() })])
+  const words = () =>
+    current.trial
+      ? `${current.name} × Joye Blog，友链申请中\n${SITE}/links`
+      : `${current.name} × Joye Blog，我们互换了友链\n${current.url}\n${SITE}/links#${encodeURIComponent(current.host)}`
+  const copy = async () => {
+    try {
+      await copyImage()
+      say('图片已复制')
+    } catch {
+      png = undefined
+      say('这个浏览器不让复制图片，可以点右边的保存')
+    }
+  }
+  const send = async () => {
+    if (canSend()) {
+      try {
+        const file = new File([await cardPng()], 'friend-link.png', { type: 'image/png' })
+        await navigator.share({ files: [file], text: words() })
+      } catch (e) {
+        if (!(e instanceof DOMException && e.name === 'AbortError'))
+          say('没能打开分享，可以先保存图片')
+      }
+      return
+    }
+    let copied = true
+    try {
+      await copyImage()
+    } catch {
+      copied = false
+      png = undefined
+    }
+    say(copied ? '图片已复制，到 X 的输入框里粘贴就行' : '图片没复制上，请先保存，再到 X 里添加')
+    const tab = window.open(
+      `https://x.com/intent/post?text=${encodeURIComponent(words())}`,
+      '_blank'
+    )
+    if (tab) tab.opener = null
+    else say('浏览器拦住了新窗口，请允许弹出窗口后再点一次')
+  }
   const save = async () => {
-    const [w, h] = CARD_SIZE[tall ? 'tall' : 'wide']
-    let url = ''
     try {
       say('正在生成图片')
-      const source = cards.cardSvg(current, tall, dark, await loadFont())
-      url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' }))
-      const img = new Image()
-      img.src = url
-      await img.decode()
-      // the embedded font needs a moment after decode, or the first export falls back
-      await pause(120)
-      const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h })
-      canvas.getContext('2d')!.drawImage(img, 0, 0)
-      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
-      if (!blob) throw new Error('no image')
-      const href = URL.createObjectURL(blob)
+      const href = URL.createObjectURL(await cardPng())
       Object.assign(document.createElement('a'), {
         href,
-        download: `joyeblog-stamp-${current.i + 1}.png`
+        download: `joyeblog-x-${faceSlug(current.host)}.png`
       }).click()
       setTimeout(() => URL.revokeObjectURL(href), 10_000)
       say('图片已保存')
     } catch {
-      font = undefined
+      png = undefined
       say('图片没存成，可以直接截图')
-    } finally {
-      URL.revokeObjectURL(url)
-    }
-  }
-  const copy = async () => {
-    const link = current.trial
-      ? `${SITE}/links#apply-links`
-      : `${SITE}/links#${encodeURIComponent(current.host)}`
-    try {
-      await navigator.clipboard.writeText(
-        `我的邮戳盖在了 Joye Blog 的邮票上，第 ${current.i + 1} 枚。${cards.story(current)}\n${link}`
-      )
-      say('文案已复制')
-    } catch {
-      say('复制失败，请检查浏览器权限')
     }
   }
 
@@ -365,6 +394,8 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     const note = compare(m)
     sideEl.innerHTML = `<p class="st-eyebrow">${m.slice(0, 4)} 年</p><h2>${mon(m)} 月</h2><p class="st-lead">画里有 ${nf(unitCount(stats, m))} ${word}，每${word[0]}是 ${PER} 位访客。</p><dl class="st-nums"><div><dt>访客</dt><dd>${nf(counted[0])}</dd></div><div><dt>浏览</dt><dd>${nf(counted[1])}</dd></div></dl>${note ? `<p class="st-delta">${note}</p>` : ''}${reads}${written}`
     guestsEl.innerHTML = guests
+    dialog.setAttribute('aria-label', `${mon(m)} 月的邮票`)
+    $('count').textContent = ''
     show('month')
   }
   // Point at the picture or the bars: that day's visitors stay lit, the rest step back.
@@ -463,6 +494,10 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     if (e.pointerType !== 'touch') tell(e.target, e.clientX, e.clientY)
     pickDay(e)
   })
+  root.addEventListener('pointerover', (e) => {
+    const f = (e.target as Element).closest<HTMLElement>('[data-f]')?.dataset.f
+    if (f) void loadFace(faceSlug(friends[+f].host))
+  })
   addEventListener('scroll', hideTip, { passive: true })
   root.addEventListener('focusin', (e) => {
     if (!(e.target instanceof SVGElement) || !e.target.matches(':focus-visible')) return
@@ -497,13 +532,14 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
       return
     }
     if (near('[data-act="save"]')) return void save()
-    if (near('[data-act="copy"]')) return void copy()
+    if (near('[data-act="image"]')) return void copy()
+    if (near('[data-act="send"]')) return void send()
     const copied = near('[data-copy]')
     if (copied) return void copyText(copied.dataset.copy ?? '')
     const f = near('[data-f]')
     if (f) {
       hideTip()
-      return openFriend(friends[+(f.dataset.f ?? 0)])
+      return void openFriend(friends[+(f.dataset.f ?? 0)])
     }
     const m = near('[data-m]')
     if (m?.dataset.m) {
@@ -523,7 +559,7 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     still,
     next: friends.length,
     today: lastDay,
-    openCard: (guest) => openFriend(guest, false)
+    openCard: (guest) => void openFriend(guest, false)
   })
 
   // the pictures have a night edition; everything else follows the theme through CSS
@@ -561,7 +597,7 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
   // /links#their.site opens that friend's card
   const openFromHash = () => {
     const f = friendFromHash()
-    if (f) openFriend(f)
+    if (f) void openFriend(f)
   }
   addEventListener('hashchange', openFromHash)
   openFromHash()

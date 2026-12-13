@@ -54,7 +54,8 @@ export function mountApply(form: HTMLFormElement, o: Options) {
       note: '',
       motif: null,
       ink: 'blue',
-      trial: true
+      trial: true,
+      avatar: full(input('avatar').value)
     }
   }
   const drawMark = (shown: boolean) => {
