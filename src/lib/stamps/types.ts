@@ -141,4 +141,6 @@ export interface Scene {
   /** What carries a person in this month, drawn around the origin */
   hero?: (g: Guest) => string
   fg?: (W: number, H: number, r: Rng) => string
+  /** `fg` is falling: how far it drifts sideways for every unit it drops */
+  fall?: number
 }

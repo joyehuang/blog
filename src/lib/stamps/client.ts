@@ -179,6 +179,50 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     pictures.forEach((g) => seen.observe(g))
   }
 
+  /* ---------- pictures that move ---------- */
+  // Moving starts and ends on the drawing itself: a picture that is left finishes the
+  // round each part is in, so nothing jumps and no visitor stays missing.
+  const rounds = new WeakMap<Element, Animation[]>()
+  const play = (g: Element) => {
+    if (still.matches) return
+    const known = rounds.get(g)
+    if (!known) {
+      g.classList.add('moving')
+      const all = g.getAnimations({ subtree: true })
+      rounds.set(
+        g,
+        all.filter((a) => a instanceof CSSAnimation && a.animationName.startsWith('mv-'))
+      )
+      return
+    }
+    for (const a of known) {
+      if (a.playState === 'finished') a.play()
+      a.effect?.updateTiming({ iterations: Infinity })
+    }
+  }
+  const settle = (g: Element) => {
+    // a picture in a closed dialog has nothing left to finish
+    const parts = rounds.get(g)?.filter((a) => a.playState !== 'idle')
+    if (!parts) return
+    for (const a of parts) {
+      const round = a.effect?.getComputedTiming().currentIteration
+      a.effect?.updateTiming({ iterations: round == null ? 0 : round + 1 })
+    }
+    void Promise.allSettled(parts.map((a) => a.finished)).then(() => {
+      if (parts.some((a) => a.playState === 'running')) return
+      rounds.delete(g)
+      g.classList.remove('moving')
+    })
+  }
+  let lively: Element | null = null
+  const enliven = (g: Element | null) => {
+    if (g === lively) return
+    if (lively) settle(lively)
+    lively = g
+    if (g) play(g)
+  }
+  const PICTURE = '.month, .draft, .st-picture'
+
   /* ---------- the map ---------- */
   let mapWide: boolean | null = null
   const drawMap = () => {
@@ -402,6 +446,8 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     dialog.setAttribute('aria-label', `${mon(m)} 月的邮票`)
     $('count').textContent = ''
     show('month')
+    // a finger cannot hover, so there the opened picture moves by itself
+    if (matchMedia('(hover: none)').matches) play(cardEl.querySelector('.st-picture')!)
   }
   // Point at the picture or the bars: that day's visitors stay lit, the rest step back.
   const pickDay = (e: PointerEvent | MouseEvent) => {
@@ -500,16 +546,22 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     pickDay(e)
   })
   root.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'touch') enliven((e.target as Element).closest(PICTURE))
     const f = (e.target as Element).closest<HTMLElement>('[data-f]')?.dataset.f
     if (f) void loadFace(faceSlug(friends[+f].host))
   })
+  root.addEventListener('pointerleave', () => enliven(null))
   addEventListener('scroll', hideTip, { passive: true })
   root.addEventListener('focusin', (e) => {
     if (!(e.target instanceof SVGElement) || !e.target.matches(':focus-visible')) return
     const r = e.target.getBoundingClientRect()
     tell(e.target, r.left, r.bottom - 12)
+    enliven(e.target.closest(PICTURE))
   })
-  root.addEventListener('focusout', hideTip)
+  root.addEventListener('focusout', () => {
+    hideTip()
+    enliven(null)
+  })
   root.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return
     if (!(e.target instanceof SVGElement) || !e.target.matches('.hit')) return
