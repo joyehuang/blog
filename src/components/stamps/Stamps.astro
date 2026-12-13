@@ -1,0 +1,74 @@
+---
+/**
+ * The year of stamps, the map of visitors and the dialogs. Needs an ancestor with
+ * `data-stamps`, which also holds the friends wall and the application form.
+ */
+import { getCollection } from 'astro:content'
+import stats from '@/data/site-stats.json'
+import { friends } from '@/lib/stamps/friends'
+import type { SiteStats, StampsData } from '@/lib/stamps/types'
+import { placeName } from '@/lib/stamps/world'
+
+import './stamps.css'
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .map(({ id, data }) => ({
+    date: data.publishDate.toISOString().slice(0, 10),
+    title: data.title,
+    href: `/blog/${id}`
+  }))
+  .sort((a, b) => a.date.localeCompare(b.date))
+
+const data: StampsData = {
+  stats: stats as unknown as SiteStats,
+  posts,
+  // the avatar addresses are only needed while building
+  friends: friends.map((f) => ({ ...f, avatar: undefined }))
+}
+const places = data.stats.countries.map(([code, visitors]) => [placeName(code), visitors] as const)
+const json = JSON.stringify(data).replaceAll('<', '\\u003c')
+---
+
+<p>
+  每月一枚。画里的每一样东西<span class='st-key' data-st='key' aria-hidden='true'></span>是 20
+  位访客，朋友在哪个月来，邮戳就盖在哪一枚上。
+</p>
+<div class='not-prose'>
+  <div class='st-sheet' data-st='sheet'></div>
+
+  <h3 class='st-h2'>他们从 {data.stats.countries.length} 个国家和地区来</h3>
+  <p class='st-sub'>亮着的点都有人来过。每条线是 100 位访客，都通向墨尔本。</p>
+  <div class='st-map' data-st='map'></div>
+  <ul class='sr-only'>
+    {places.map(([name, visitors]) => <li>{`${name}：${visitors} 位访客`}</li>)}
+  </ul>
+  <noscript><p class='st-sub'>这里的邮票和地图要打开 JavaScript 才能画出来。</p></noscript>
+
+  <dialog class='st-dialog' data-st='dialog' aria-label='邮票详情'>
+    <button type='button' class='st-close' data-act='close' aria-label='关闭'>
+      <svg viewBox='0 0 20 20' width='20' height='20' aria-hidden='true'>
+        <path
+          d='M5 5 15 15M15 5 5 15'
+          stroke='currentColor'
+          stroke-width='1.6'
+          stroke-linecap='round'></path>
+      </svg>
+    </button>
+    <p class='st-count' data-st='count'></p>
+    <div class='st-body'>
+      <div class='st-card' data-st='card'></div>
+      <div class='st-side' data-st='side'></div>
+      <div class='st-came' data-st='guests'></div>
+    </div>
+  </dialog>
+  <div class='st-tip' data-st='tip' aria-hidden='true'></div>
+  <script type='application/json' data-st='data' set:html={json} is:inline />
+</div>
+
+<script>
+  import { mountStamps } from '@/lib/stamps/client'
+
+  const root = document.querySelector<HTMLElement>('[data-stamps]')
+  const source = root?.querySelector('[data-st="data"]')
+  if (root && source?.textContent) mountStamps(root, JSON.parse(source.textContent))
+</script>

@@ -107,6 +107,10 @@ const lang = walineLangs[getLangFromUrl(Astro.url)]
     --waline-box-shadow: none;
   }
 
+  /* long addresses in a comment would push a phone screen wider than it is */
+  #waline :global(.wl-content a) {
+    overflow-wrap: anywhere;
+  }
   #waline :global(.wl-reaction-title, .wl-reaction-text) {
     display: none;
   }

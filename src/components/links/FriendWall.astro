@@ -1,0 +1,80 @@
+---
+/**
+ * Friends as small stamps, newest first. The stamp opens their site, the postmark
+ * on its corner opens their share card. Behind every avatar sits the friend's own
+ * motif, which shows when the avatar does not load.
+ */
+import { Image } from 'astro:assets'
+import { jit } from '@/lib/stamps/draw'
+import { friends } from '@/lib/stamps/friends'
+import { INK, mark, motif } from '@/lib/stamps/marks'
+
+const newest = [...friends].reverse()
+---
+
+<ul class='fs-wall not-prose'>
+  {
+    newest.map((f) => (
+      <li>
+        <a
+          class='fs-link'
+          href={f.url}
+          target='_blank'
+          rel='noopener noreferrer'
+          data-who={f.i}
+          aria-label={`${f.name}：${f.intro}`}
+        >
+          <span class='fs-stamp'>
+            <span class='fs-paper'>
+              <span class='fs-face'>
+                <svg viewBox='0 0 72 72' aria-hidden='true'>
+                  <g
+                    class='vs'
+                    style={`--c:${INK[f.ink]}`}
+                    transform='translate(36 36)'
+                    set:html={motif(f, 0.9)}
+                  />
+                </svg>
+                <Image
+                  src={f.avatar}
+                  width={160}
+                  height={160}
+                  alt=''
+                  loading='lazy'
+                  onerror='this.remove()'
+                />
+              </span>
+            </span>
+          </span>
+          <span class='fs-name'>{f.label ?? f.name}</span>
+        </a>
+        <button type='button' class='fs-mark' data-f={f.i} aria-label={`${f.name}的分享卡`}>
+          <svg viewBox='0 0 72 72' aria-hidden='true'>
+            <g
+              transform={`translate(36 36) rotate(${jit(f.i + 7, 16).toFixed(1)})`}
+              set:html={mark(f, `fs-${f.i}`)}
+            />
+          </svg>
+        </button>
+      </li>
+    ))
+  }
+  <li class='fs-next'>
+    <a class='fs-link' href='#apply-links'>
+      <span class='fs-stamp'>
+        <span class='fs-paper'>
+          <span class='fs-face'>
+            <svg viewBox='0 0 26 26' aria-hidden='true'>
+              <path
+                d='M13 4V22M4 13H22'
+                stroke='currentColor'
+                stroke-width='1.8'
+                stroke-linecap='round'></path>
+            </svg>
+          </span>
+        </span>
+      </span>
+      <span class='fs-name'>留给你</span>
+    </a>
+  </li>
+</ul>
