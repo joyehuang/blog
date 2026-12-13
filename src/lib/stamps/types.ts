@@ -35,6 +35,7 @@ export interface Friend {
   /** ISO date the link was made */
   since: string
   note: string
+  /** Key of a drawn motif; null for a crest grown from the address */
   motif: string | null
   ink: Ink
   /** Made with the try-it form, not a real friend */

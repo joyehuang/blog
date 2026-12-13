@@ -3,6 +3,7 @@
  * Pure string builders, so they run in the browser and at build time.
  */
 import { esc, fit, nextId, PAPER } from './draw'
+import { countable, crest, findPicture, hash, LIBRARY, ownWord, type Person } from './library'
 import type { Friend, Ink } from './types'
 
 /** Ink on white, for pictures that stay light in both themes. */
@@ -92,7 +93,10 @@ const MOTIFS: Record<string, string> = {
   sun: '<path d="M-12 8a12 12 0 0 1 24 0M-22 8H22M-14 15H14M-6 22H6M0-11V-20M-13-6-19-12M13-6 19-12"/>'
 }
 
-/** Who wears which motif. Keyed by host; a friend without an entry gets their initial. */
+/**
+ * Friends whose postmark was drawn or picked by hand, keyed by host. Everyone else is
+ * dressed by `lookFor`; add a line here (MOTIFS or LIBRARY key) to overrule it.
+ */
 const LOOK: Record<string, [motif: string, ink: Ink]> = {
   'sanbaiblog.cn': ['moon', 'blue'],
   'wengxiaoxiong.com': ['bear', 'black'],
@@ -123,18 +127,33 @@ const LOOK: Record<string, [motif: string, ink: Ink]> = {
 }
 
 const INKS: Ink[] = ['blue', 'red', 'violet', 'green', 'black']
-export const lookFor = (host: string, index: number) => {
-  const look = LOOK[host]
-  return { motif: look?.[0] ?? null, ink: look?.[1] ?? INKS[index % INKS.length] }
+export const pinned = (host: string): string | null => LOOK[host]?.[0] ?? null
+
+/**
+ * Motif and ink of a friend. The build and the application form both ask here, so the
+ * postmark someone is shown while applying is the one that goes on the wall.
+ */
+export const lookFor = (who: Person, taken: ReadonlySet<string | null>) => {
+  const look = LOOK[who.host]
+  if (look) return { motif: look[0], ink: look[1], why: '' }
+  const ink = INKS[hash(who.host) % INKS.length]
+  const found = findPicture(who, taken)
+  if (found) return { motif: found.motif, ink, why: `图案取自${found.from}里的「${found.word}」` }
+  const word = ownWord(who.host)
+  return {
+    motif: null,
+    ink,
+    why: countable(word)
+      ? `${word} 有 ${word.length} 个${/\d/.test(word) ? '字符' : '字母'}，开成 ${word.length} 瓣`
+      : `花纹取自网址里的 ${word}`
+  }
 }
 
 /** File name of a friend's avatar data under /links/faces/. */
 export const faceSlug = (host: string) => host.replaceAll('/', '-')
 
-export const motif = (f: Friend, s = 1) =>
-  f.motif
-    ? `<g class="mo" transform="scale(${s})">${MOTIFS[f.motif]}</g>`
-    : `<text text-anchor="middle" y="${15 * s}" font-size="${42 * s}" font-weight="900">${esc([...f.name][0] ?? '')}</text>`
+const art = (f: Friend) => (f.motif && (MOTIFS[f.motif] ?? LIBRARY[f.motif]?.art)) || crest(f.host)
+export const motif = (f: Friend, s = 1) => `<g class="mo" transform="scale(${s})">${art(f)}</g>`
 
 const FRAMES: string[] = [
   '<circle r="33"/><circle r="22" stroke-width="1"/>',

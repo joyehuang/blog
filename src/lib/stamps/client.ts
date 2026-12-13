@@ -558,6 +558,7 @@ export function mountStamps(root: HTMLElement, data: StampsData) {
     stamper,
     still,
     next: friends.length,
+    taken: new Set(friends.map((f) => f.motif)),
     today: lastDay,
     openCard: (guest) => void openFriend(guest, false)
   })
