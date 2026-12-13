@@ -346,6 +346,33 @@
 .ap-fields input::placeholder {
   color: hsl(var(--muted-foreground) / 0.65);
 }
+.ap-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.ap-status {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  background: hsl(var(--muted) / 0.55);
+  color: hsl(var(--foreground));
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.ap-status[data-state='success'] {
+  border-color: hsl(152 45% 42% / 0.45);
+  background: hsl(152 45% 42% / 0.1);
+}
+.ap-status[data-state='error'] {
+  border-color: hsl(0 65% 52% / 0.45);
+  background: hsl(0 65% 52% / 0.1);
+}
 .ap-note {
   margin: 0;
   color: hsl(var(--muted-foreground));
@@ -510,6 +537,10 @@
 .st-btn-main:hover {
   background: hsl(var(--foreground));
   opacity: 0.86;
+}
+.st-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
 }
 
 .st-tip {

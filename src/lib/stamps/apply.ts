@@ -1,7 +1,7 @@
 /**
- * The application form on /links. Stamping writes the four lines the friend-link
- * bot reads (scripts/friend-links/data.mjs) into the comment box; nothing is sent
- * until the visitor submits the comment.
+ * The application form on /links. Stamping submits the friend-link card directly
+ * to /api/friend-link, which signs and forwards it to the automated backlink
+ * verifier and publisher.
  */
 import { svg } from './draw'
 import { INK, mark, motif } from './marks'
@@ -17,15 +17,22 @@ interface Options {
   openCard: (guest: Friend) => void
 }
 
+interface SubmitResponse {
+  ok?: boolean
+  status?: string
+  message?: string
+}
+
 const toast = (message: string) =>
   document.dispatchEvent(new CustomEvent('toast', { detail: { message } }))
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
-/** People type `ashu.blog`; the bot needs a full address. */
+/** People type `ashu.blog`; the backend needs a full public address. */
 const full = (value: string) => {
   const raw = value.trim()
   if (!raw) return ''
   try {
     const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return ''
     return url.hostname.includes('.') ? url.href : ''
   } catch {
     return ''
@@ -40,7 +47,22 @@ export function mountApply(form: HTMLFormElement, o: Options) {
   const face = part('face')
   const ring = part('mark')
   const caption = part('name')
-  let written = ''
+  const submitBtn = form.querySelector<HTMLButtonElement>('[data-ap="submit"]')!
+  const statusEl = part('status')
+  const defaultBtnText = submitBtn.textContent?.trim() || '盖章，寄出邮戳'
+  let submitting = false
+
+  const setStatus = (state: 'idle' | 'submitting' | 'success' | 'error', message = '') => {
+    if (state === 'idle' || !message) {
+      statusEl.hidden = true
+      statusEl.textContent = ''
+      delete statusEl.dataset.state
+      return
+    }
+    statusEl.hidden = false
+    statusEl.dataset.state = state
+    statusEl.textContent = message
+  }
 
   const guest = (): Friend => {
     const url = full(input('link').value)
@@ -86,26 +108,6 @@ export function mountApply(form: HTMLFormElement, o: Options) {
     face.append(img)
   }
 
-  /** Put the application into Waline's editor. False when there is nowhere to put it. */
-  const write = (text: string, f: Friend) => {
-    const area = document.querySelector<HTMLTextAreaElement>('#waline textarea')
-    if (!area || (area.value.trim() && area.value !== written)) return false
-    const set = (el: HTMLInputElement | HTMLTextAreaElement | null, value: string) => {
-      if (!el) return
-      el.value = value
-      el.dispatchEvent(new Event('input', { bubbles: true }))
-    }
-    set(area, text)
-    written = text
-    const nick = document.querySelector<HTMLInputElement>('#waline input[name="nick"]')
-    const link = document.querySelector<HTMLInputElement>('#waline input[name="link"]')
-    if (nick && !nick.value) set(nick, f.name)
-    if (link && !link.value) set(link, f.url)
-    area.scrollIntoView({ block: 'center', behavior: o.still.matches ? 'auto' : 'smooth' })
-    area.focus({ preventScroll: true })
-    return true
-  }
-
   // the browser's own bubble explains a bad address
   const check = () => {
     for (const name of ['link', 'avatar']) {
@@ -117,30 +119,77 @@ export function mountApply(form: HTMLFormElement, o: Options) {
   form.addEventListener('input', () => {
     check()
     drawMark(false)
+    setStatus('idle')
+    if (!submitting) submitBtn.textContent = defaultBtnText
     if (document.activeElement !== input('avatar')) drawFace()
   })
   input('avatar').addEventListener('change', drawFace)
   part('card').addEventListener('click', () => o.openCard(guest()))
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
-    const f = guest()
-    const text = `Name: ${f.name}\nDesc: ${f.intro}\nLink: ${f.url}\nAvatar: ${full(input('avatar').value)}`
-    drawFace()
-    if (o.still.matches) drawMark(true)
-    else {
-      drawMark(false)
-      ring.classList.remove('empty')
-      preview.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-      await o.stamper.press(ring.querySelector('.wait')!, preview)
-    }
-    if (write(text, f)) return toast('申请已写进评论框，确认后点提交')
+    if (submitting) return
+    check()
+    if (!form.reportValidity()) return
+
+    const link = full(input('link').value)
+    const avatar = full(input('avatar').value)
+    const name = oneLine(input('name').value)
+    const desc = oneLine(input('desc').value)
+    const website = (form.elements.namedItem('website') as HTMLInputElement | null)?.value || ''
+
+    submitting = true
+    submitBtn.disabled = true
+    submitBtn.textContent = '正在寄出邮戳…'
+    setStatus('submitting', '正在寄出邮戳，请稍候…')
+
     try {
-      await navigator.clipboard.writeText(text)
-      toast('申请已复制，粘贴到下面的评论框就行')
+      drawFace()
+      const stampAnim = o.still.matches
+        ? Promise.resolve(drawMark(true))
+        : (async () => {
+            drawMark(false)
+            ring.classList.remove('empty')
+            preview.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+            await o.stamper.press(ring.querySelector('.wait')!, preview)
+          })()
+
+      const request = fetch('/api/friend-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, desc, link, avatar, website })
+      })
+
+      const [, res] = await Promise.all([stampAnim, request])
+      let data: SubmitResponse = {}
+      try {
+        data = (await res.json()) as SubmitResponse
+      } catch {}
+
+      if (res.ok && data.ok) {
+        const msg = data.message || '邮戳已寄出，系统将自动核验贵站友链并在通过后上线。'
+        setStatus('success', msg)
+        toast(msg)
+        submitBtn.textContent = '邮戳已寄出 ✓'
+      } else {
+        const msg = data.message || '提交未能完成，请检查填写内容后重试。'
+        drawMark(false)
+        setStatus('error', msg)
+        toast(msg)
+        submitBtn.textContent = defaultBtnText
+      }
     } catch {
-      toast('没能写进评论框，请手动填写这四行')
+      const msg = '网络开小差了，邮戳未能寄出，请稍后重试。'
+      drawMark(false)
+      setStatus('error', msg)
+      toast(msg)
+      submitBtn.textContent = defaultBtnText
+    } finally {
+      submitting = false
+      submitBtn.disabled = false
     }
   })
+
   drawFace()
   drawMark(false)
 }

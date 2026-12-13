@@ -76,9 +76,18 @@ const all = tips.map(({ name, val }) => `${name}: ${val}`).join('\n')
             placeholder='https://ashu.blog/avatar.png'
           /></label
         >
-        <button class='st-btn st-btn-main'>盖章，写进评论框</button>
+        <input
+          type='text'
+          name='website'
+          tabindex='-1'
+          autocomplete='off'
+          class='ap-hp'
+          aria-hidden='true'
+        />
+        <button type='submit' class='st-btn st-btn-main' data-ap='submit'>盖章，寄出邮戳</button>
+        <p class='ap-status' data-ap='status' role='status' aria-live='polite' hidden></p>
         <p class='ap-note'>
-          内容会出现在下面的评论框里，你确认后再提交。站点要能正常打开，内容不违反国家法律。
+          点击后直接寄出申请，系统会自动核验贵站是否已添加本站友链，核验通过后自动上线，无需发评论。站点需能正常打开，内容不违反国家法律。
         </p>
       </div>
     </div>
