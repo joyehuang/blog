@@ -239,6 +239,15 @@
           "since": "2026-12-11",
           "met": "互换友链",
           "note": "通过友链申请添加。"
+        },
+        {
+          "name": "mizu",
+          "intro": "记录想法，也把它们做出来。",
+          "link": "https://320323.xyz/",
+          "avatar": "https://320323.xyz/assets/avatar.png",
+          "since": "2026-12-13",
+          "met": "互换友链",
+          "note": "通过邮戳卡片自动验链添加。"
         }
       ]
     },
