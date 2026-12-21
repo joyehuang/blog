@@ -107,7 +107,7 @@ export const commands: CommandRegistry = {
             </span>
           )
         },
-        { kind: 'text', tone: 'muted', text: '  ↳ 2nd-year CS @ University of Melbourne' },
+        { kind: 'text', tone: 'muted', text: '  ↳ CS @ University of Melbourne' },
         { kind: 'text', tone: 'muted', text: '  ↳ AIGC full-stack intern @ Tezign' },
         {
           kind: 'text',

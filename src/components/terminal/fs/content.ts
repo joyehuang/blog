@@ -35,7 +35,7 @@ If you're poking around in dev mode:
 `
 
 export const ABOUT_TEXT = `Joye Huang
-Frontend developer · Melbourne · 2nd-year CS @ University of Melbourne
+Frontend developer · Melbourne · CS @ University of Melbourne
 
 I work at the seam between web frameworks and agentic UX — server-rendered
 HTML with React islands, small infrastructure I can hold in my head, and
