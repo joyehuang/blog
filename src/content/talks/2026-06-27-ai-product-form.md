@@ -7,6 +7,7 @@ durationMinutes: 45
 attendees: joye + 42 位群友
 deckUrl: /talks/2026-ai-product-form.html
 slideCount: 17
+postUrl: /blog/20260627---aiproductform/post
 video:
   bvid: BV18jMn6hEXU
   url: https://www.bilibili.com/video/BV18jMn6hEXU

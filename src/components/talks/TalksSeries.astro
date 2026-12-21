@@ -18,12 +18,8 @@ const sinceDate = talks.length ? talks[talks.length - 1].data.date : undefined
 const sinceLabel = sinceDate
   ? `${sinceDate.getUTCFullYear()} 年 ${sinceDate.getUTCMonth() + 1} 月`
   : '—'
-const latestEpisode = talks.length ? Math.max(...talks.map((t) => t.data.episode)) : 0
 // Published-only count for the "已记录 N 期" stat — upcoming teasers don't count as recorded.
 const publishedCount = talks.filter((t) => t.data.status !== 'upcoming').length
-// True when the feed already shows a concrete upcoming teaser; in that case the generic
-// "下一期 · 主题征集中" placeholder at the bottom is redundant and stays hidden.
-const hasUpcoming = talks.some((t) => t.data.status === 'upcoming')
 // First published entry is the one left open by default (teasers are always-open cards).
 const firstPublishedIdx = talks.findIndex((t) => t.data.status !== 'upcoming')
 
@@ -37,25 +33,17 @@ const takeawayHtml = (title: string, desc?: string) =>
     <p class='tk-kicker'>分享会 · Talks</p>
     <h2 class='tk-intro-title'>一起聊聊</h2>
     <p class='tk-intro-sub'>
-      每周一次的线上分享会，和大家聊聊技术、求职，还有最近在想的那些事。
+      在粉丝群办过的线上分享，聊技术、求职，还有当时在想的那些事。录屏和文字版都整理进了博客，这里留作存档。
     </p>
     <div class='tk-hero-foot'>
       <div class='tk-stats'>
         <span>已记录 <b>{publishedCount}</b> 期</span>
-        <span><b>每周</b> 一次</span>
         <span>自 <b>{sinceLabel}</b></span>
         <span>浏览 <b class='waline-pageview-count' data-path='/talks'></b> 次</span>
         <a class='tk-stat-link' href='#waline'>
           <b class='waline-comment-count' data-path='/talks'></b> 条留言
         </a>
       </div>
-      <a
-        class='tk-join'
-        href='/contact'
-        data-analytics-event='talk_join_intent'
-        data-analytics-surface='talks_hero'
-        data-analytics-target='contact'
-      >想来参加？→</a>
     </div>
   </section>
 
@@ -220,6 +208,11 @@ const takeawayHtml = (title: string, desc?: string) =>
                 )}
 
                 <div class='tk-cta-row'>
+                  {d.postUrl && (
+                    <a class='tk-cta' href={d.postUrl}>
+                      读文字版 →
+                    </a>
+                  )}
                   {d.video && (
                     <a
                       class='tk-cta'
@@ -258,35 +251,8 @@ const takeawayHtml = (title: string, desc?: string) =>
         )
       })
     }
-
-    {/* next session — guide people to join the group via Contact.
-        Hidden when a concrete upcoming teaser is already shown above. */}
-    {!hasUpcoming && (
-      <article class='tk-entry tk-upcoming'>
-        <div class='tk-rail' aria-hidden='true'>
-          <span class='tk-ep tk-ep-ghost'>下一期</span>
-          <span class='tk-rail-date'>待定</span>
-        </div>
-        <a
-          class='tk-upcoming-row'
-          href='/contact'
-          data-analytics-event='talk_join_intent'
-          data-analytics-surface='talks_upcoming'
-          data-analytics-target='contact'
-        >
-          <span class='tk-node tk-node-ghost' aria-hidden='true'></span>
-          <span class='tk-upcoming-tag'>下一期 · 待定</span>
-          <span class='tk-upcoming-main'>
-            <span class='tk-upcoming-title'>第 {latestEpisode + 1} 期 · 主题征集中</span>
-            <span class='tk-upcoming-desc'>每周同一时间，轮到下一位群友分享。想听、想讲都欢迎——</span>
-          </span>
-          <span class='tk-upcoming-cta'>想来参加？→</span>
-        </a>
-      </article>
-    )}
   </div>
 
-  <p class='tk-foot'>每周更新一期 · 往前翻就是第一期</p>
 </main>
 
 <style>
@@ -373,16 +339,6 @@ const takeawayHtml = (title: string, desc?: string) =>
   .tk-stat-link:hover {
     color: var(--tk-accent);
   }
-  .tk-join {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--tk-accent);
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .tk-join:hover {
-    text-decoration: underline;
-  }
 
   /* ---------- feed head ---------- */
   .tk-feed-head {
@@ -450,9 +406,6 @@ const takeawayHtml = (title: string, desc?: string) =>
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
-  }
-  .tk-ep-ghost {
-    color: var(--tk-faint);
   }
   .tk-rail-date {
     display: block;
@@ -924,71 +877,6 @@ const takeawayHtml = (title: string, desc?: string) =>
     text-decoration: underline;
   }
 
-  /* next session (guides to Contact) */
-  .tk-upcoming {
-    margin-top: 0.4rem;
-  }
-  .tk-upcoming-row {
-    position: relative;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.9rem;
-    padding: 1rem 1.2rem;
-    border: 1px dashed var(--tk-border);
-    border-radius: 12px;
-    background: hsl(var(--muted) / 0.18);
-    text-decoration: none;
-    color: inherit;
-    transition:
-      background 0.16s,
-      border-color 0.16s;
-  }
-  .tk-upcoming-row:hover {
-    background: hsl(var(--muted) / 0.4);
-    border-color: var(--tk-accent-dim);
-  }
-  .tk-node-ghost {
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--tk-faint);
-    box-shadow: 0 0 0 4px hsl(var(--background));
-  }
-  .tk-upcoming-tag {
-    font-size: 11px;
-    color: var(--tk-faint);
-    border: 1px solid var(--tk-border);
-    border-radius: 999px;
-    padding: 2px 9px;
-    white-space: nowrap;
-  }
-  .tk-upcoming-main {
-    flex: 1;
-    min-width: 12rem;
-  }
-  .tk-upcoming-title {
-    font-weight: 600;
-    color: var(--tk-dim);
-  }
-  .tk-upcoming-desc {
-    font-size: 0.86rem;
-    color: var(--tk-faint);
-  }
-  .tk-upcoming-cta {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--tk-accent);
-    white-space: nowrap;
-  }
-
-  /* foot */
-  .tk-foot {
-    margin-top: 1.4rem;
-    padding-left: var(--rail-w);
-    font-size: 12.5px;
-    color: var(--tk-faint);
-  }
-
   @media (max-width: 640px) {
     .tk-feed {
       padding-left: 0;
@@ -997,12 +885,6 @@ const takeawayHtml = (title: string, desc?: string) =>
     .tk-rail,
     .tk-node {
       display: none;
-    }
-    .tk-foot {
-      padding-left: 0;
-    }
-    .tk-upcoming-main {
-      flex-basis: 100%;
     }
   }
 </style>

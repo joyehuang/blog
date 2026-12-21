@@ -65,7 +65,7 @@ export function buildManifest({
       buildPostsDir('thoughts', 'non-technical essays and reflections', thoughts, '/thoughts'),
       buildPostsDir('blog_en', 'English blog mirrors', blogEn, '/en/blog'),
       buildPostsDir('notes_en', 'English short-form note mirrors', notesEn, '/en/notes'),
-      buildPostsDir('talks', 'weekly sharing sessions', talks, '/talks'),
+      buildPostsDir('talks', 'past sharing sessions', talks, '/talks'),
       buildContactDir(),
       buildEtcDir(),
       {

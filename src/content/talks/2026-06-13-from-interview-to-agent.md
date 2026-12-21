@@ -7,6 +7,7 @@ durationMinutes: 45
 attendees: joye + 30 位群友
 deckUrl: /talks/2026-from-interview-to-agent.html
 slideCount: 24
+postUrl: /blog/20260615---frominternshipinterviewstoagentengineering/post
 video:
   bvid: BV1sQJN6rE1D
   url: https://www.bilibili.com/video/BV1sQJN6rE1D

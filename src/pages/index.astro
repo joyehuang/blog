@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets'
 import { getCollection } from 'astro:content'
-import { formatTalkDateCN, sortTalks } from '@/lib/talks'
 import { renderJojoSvg } from '@jojo-web/static'
 import avatar from 'src/assets/avatar.png'
 
@@ -136,10 +135,9 @@ const latestNotes = allNotes
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, MAX_NOTES)
 
-const talks = sortTalks(
-  (await getCollection('talks')).filter((t) => !t.data.draft && t.data.status === 'published')
+const hasTalks = (await getCollection('talks')).some(
+  (t) => !t.data.draft && t.data.status === 'published'
 )
-const latestTalk = talks[0]
 ---
 
 <PageLayout meta={{ title: 'Home' }} highlightColor='#659EB9'>
@@ -463,11 +461,10 @@ const latestTalk = talks[0]
       }
 
       {
-        latestTalk && (
-          <Section title='Talks' data-jojo-stop='talks'>
+        hasTalks && (
+          <Section title='Live' data-jojo-stop='talks'>
             <p class='text-muted-foreground'>
-              每周分享已改成
-              <a
+              现在不定期在 <a
                 href='https://space.bilibili.com/3546914882587480'
                 target='_blank'
                 rel='noopener noreferrer'
@@ -475,16 +472,9 @@ const latestTalk = talks[0]
               >
                 B 站直播
               </a>
-              ：更像线上自习室，一起写代码、读文档，随时提问。往期内容与幻灯片仍在这里。
+              ：更像线上自习室，一起写代码、读文档，随时提问。之前的线上分享已经整理成博客，附录屏和幻灯片。
             </p>
-            <LinkCard
-              heading={latestTalk.data.title}
-              subheading={latestTalk.data.subtitle ?? ''}
-              date={`最新一期 · ${formatTalkDateCN(latestTalk.data.date)}`}
-              href='/talks'
-              target='_self'
-            />
-            <Button title='全部分享' class='w-fit self-end' href='/talks' style='ahead' />
+            <Button title='往期分享' class='w-fit self-end' href='/talks' style='ahead' />
           </Section>
         )
       }
