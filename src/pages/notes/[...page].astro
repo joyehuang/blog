@@ -12,6 +12,7 @@ import { getCollection } from 'astro:content'
 import { Paginator } from 'astro-pure/components/pages'
 import { Button, Icon } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
+import SectionTabs from '@/components/navigation/SectionTabs.astro'
 import PageInfo from '@/components/comment/PageInfo.astro'
 
 export const prerender = true
@@ -107,6 +108,7 @@ const typeColors: Record<string, string> = {
 
   <main class='mt-6 lg:mt-10'>
     <div id='content-header' class='animate'>
+      <SectionTabs group='notes' />
       <div class='mb-3 flex items-center gap-3'>
         <div class='rounded-lg bg-muted/50 p-3'>
           <span class='text-2xl'>📒</span>

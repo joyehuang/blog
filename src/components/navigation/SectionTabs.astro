@@ -1,0 +1,43 @@
+---
+/**
+ * Tabs for pages that share one header menu item, so the menu stays short
+ * while every page keeps its own URL.
+ */
+import { getLangFromUrl, localizedPath, stripLangPrefix } from '@/i18n/ui'
+
+const groups = {
+  notes: [
+    { title: 'Notes', link: '/notes' },
+    { title: 'Lab', link: '/lab' }
+  ],
+  about: [
+    { title: 'About', link: '/about' },
+    { title: 'Links', link: '/links' },
+    { title: 'Contact', link: '/contact' }
+  ]
+}
+
+interface Props {
+  group: keyof typeof groups
+}
+
+const lang = getLangFromUrl(Astro.url)
+const current = '/' + stripLangPrefix(Astro.url.pathname).split('/')[1]
+---
+
+<nav class='not-prose mb-6 flex gap-x-6 border-b' aria-label='Section'>
+  {
+    groups[Astro.props.group].map(({ title, link }) => (
+      <a
+        href={localizedPath(link, lang)}
+        aria-current={current === link ? 'page' : undefined}
+        class:list={[
+          '-mb-px border-b-2 py-2 font-medium transition-colors hover:text-primary',
+          current === link ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground'
+        ]}
+      >
+        {title}
+      </a>
+    ))
+  }
+</nav>

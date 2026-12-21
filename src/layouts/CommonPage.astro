@@ -2,12 +2,15 @@
 import type { MarkdownHeading } from 'astro'
 
 import PageInfo from '@/components/comment/PageInfo.astro'
+import SectionTabs from '@/components/navigation/SectionTabs.astro'
 import TableOfContents from '@/components/navigation/TableOfContents.astro'
 import PageLayout from '@/layouts/ContentLayout.astro'
 
 interface Props {
   title: string
   headings?: MarkdownHeading[]
+  /** Show the About / Links / Contact tabs. */
+  tabs?: 'about'
   info?:
     | string
     | {
@@ -16,13 +19,14 @@ interface Props {
       }
 }
 
-const { title, headings, info, ...props } = Astro.props
+const { title, headings, tabs, info, ...props } = Astro.props
 ---
 
 <PageLayout meta={{ title }} {...props}>
   {headings?.length && <TableOfContents headings={headings} slot='sidebar' />}
 
   <Fragment slot='header'>
+    {tabs && <SectionTabs group={tabs} />}
     <h1 class='text-2xl font-medium sm:mb-2 sm:text-3xl'>
       {title}
     </h1>

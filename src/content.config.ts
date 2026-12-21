@@ -113,7 +113,7 @@ const thoughts = defineCollection({
     })
 })
 
-// Weekly sharing-session series (分享会 / Talks). Each entry is one session;
+// Past sharing sessions (分享会 / Talks). Each entry is one session;
 // the structured fields drive the changelog feed, tag filter and per-session detail.
 const talksSchema = z.object({
   // Required
@@ -126,6 +126,8 @@ const talksSchema = z.object({
   attendees: z.string().optional(),
   deckUrl: z.string().optional(),
   slideCount: z.number().optional(),
+  /** Blog post written from this session. */
+  postUrl: z.string().optional(),
   video: z
     .object({
       bvid: z.string(),

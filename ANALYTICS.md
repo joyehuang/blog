@@ -342,7 +342,7 @@ view per action. Clicks on links inside the sections are left to their own
 events (`project_link_click`, `github_link_click`) and Pages; the bubble's own
 links (the Bilibili live room, the Links page) are left to Pages (`/links`)
 and outbound-link tracking. The `talks` stop is about the live streams that
-replaced the weekly talks (2026-10-03); the `notes` stop also introduces Lab;
+replaced the group talks (2026-10-03); the `notes` stop also introduces Lab;
 Open Source, Education and Skills are not stops. Each stop is talked through in several bubbles; moving between bubbles
 is not tracked.
 
@@ -452,7 +452,7 @@ Required properties:
 
 - `locale`: `zh` | `en`
 - `page`: current pathname
-- `surface`: `talks_hero` | `talks_preview` | `talks_upcoming`
+- `surface`: `talks_preview`
 - `target`: `contact`
 - `href`: contact URL
 

@@ -8,7 +8,7 @@ export const prerender = true
 export const GET: APIRoute = async () => {
   const talks = sortTalks((await getCollection('talks')).filter((t) => !t.data.draft))
   const png = await talksOgPng({
-    description: '群里每周一次的线上交流会，聊技术、求职和 AI 行业。轮流分享，公开沉淀。',
+    description: '粉丝群里办过的线上分享，聊技术、求职和 AI 行业。录屏、幻灯片和文字版都在这里。',
     episodes: talks.map(({ data }) => ({
       episode: data.episode,
       date: formatTalkDate(data.date),

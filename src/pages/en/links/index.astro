@@ -21,7 +21,7 @@ const allApplyText = linksConf.applyTip.map(({ name, val }) => `${name}: ${val}`
 const copyAllScript = `navigator.clipboard.writeText(${JSON.stringify(allApplyText)});document.dispatchEvent(new CustomEvent('toast',{detail:{message:'Copied all info to clipboard'}}))`
 ---
 
-<PageLayout title='Links' {headings} info='/links'>
+<PageLayout title='Links' tabs='about' {headings} info='/links'>
   <h2 id='friend-links'>Friend Links</h2>
   <p>{friends[0].link_list.length} friends so far. Friends are stars; I'm at the center, and each line is a connection. Hover a star to see who it is.</p>
   <FriendConstellation list={friends[0]} meLabel='joyehuang.me' />
