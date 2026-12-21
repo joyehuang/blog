@@ -114,7 +114,7 @@ const COPY: Record<'zh' | 'en', Partial<Record<StopId, Copy>>> = {
           link: { href: '/notes', label: '看全部笔记' }
         },
         {
-          text: '顺便说下顶部导航里的 Lab：那里是前端小样，排版、布局、动效、交互里那些「其实可以更好」的小技巧，每条都能直接上手玩，再配一段为什么。',
+          text: '顺便说下 Notes 页顶上的 Lab：那里是前端小样，排版、布局、动效、交互里那些「其实可以更好」的小技巧，每条都能直接上手玩，再配一段为什么。',
           mood: 'happy',
           link: { href: '/lab', label: '去 Lab 玩玩' }
         },
@@ -129,7 +129,7 @@ const COPY: Record<'zh' | 'en', Partial<Record<StopId, Copy>>> = {
       title: '直播',
       bubbles: [
         {
-          text: '以前这里是群里每周一次的分享，现在改成在 B 站直播了。往期的分享和幻灯片还在下面，点「全部分享」能回看。'
+          text: 'Joye 在群里办过两次线上分享，现在改成在 B 站直播了。那两次的录屏和文字版都整理成了博客，点「往期分享」能回看。'
         },
         {
           text: '直播不一定每次都有主题，更像一个线上自习室：Joye 写代码、读文档、做项目，你可以一起学、随时提问，也可以挂着各忙各的。一个人学容易焦虑，一群人一起会轻松很多。',
@@ -204,7 +204,7 @@ const COPY: Record<'zh' | 'en', Partial<Record<StopId, Copy>>> = {
           link: { href: '/en/notes', label: 'All notes' }
         },
         {
-          text: 'And Lab, up in the menu, is a set of small frontend demos: typography, layout, motion and interaction tips you can play with, each with a why. Written in Chinese, but the demos speak for themselves.',
+          text: 'There is also Lab, a set of small frontend demos: typography, layout, motion and interaction tips you can play with, each with a why. Written in Chinese, but the demos speak for themselves.',
           mood: 'happy',
           link: { href: '/lab', label: 'Open Lab' }
         }

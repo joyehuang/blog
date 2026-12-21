@@ -17,12 +17,10 @@ const menuKeyMap: Record<string, Parameters<typeof t>[0]> = {
   '/notes': 'nav.notes',
   '/thoughts': 'nav.thoughts',
   '/projects': 'nav.projects',
-  '/links': 'nav.links',
-  '/about': 'nav.about',
-  '/contact': 'nav.contact'
+  '/about': 'nav.about'
 }
 
-// 英文站只展示有英文镜像的菜单项，避免生成 /en/talks 这类 404 链接
+// 英文站只展示有英文镜像的菜单项，避免生成 /en/thoughts 这类 404 链接
 const menu = (config.header?.menu ?? [])
   .filter((item) => lang !== 'en' || hasEnAlternate(item.link))
   .map((item) => {
@@ -32,6 +30,10 @@ const menu = (config.header?.menu ?? [])
       link: localizedPath(item.link, lang)
     }
   })
+
+// 滚动后导航收紧，品牌名会贴着「Blog」菜单项，所以后缀只在页面顶部显示
+const [brandName, ...brandRest] = config.title.split(' ')
+const brandSuffix = brandRest.join(' ')
 
 const homeHref = localizedPath('/', lang)
 const searchHref = localizedPath('/search', lang)
@@ -44,7 +46,8 @@ const searchHref = localizedPath('/search', lang)
     class='z-30 shrink-0 whitespace-nowrap text-xl font-semibold group-[.not-top]:ms-2 sm:group-[.not-top]:ms-3'
     style='transition:margin-inline 0.3s'
     href={homeHref}
-    aria-label='Brand'>{config.title}</a
+    aria-label={config.title}
+    >{brandName}<span class='brand-suffix'>&nbsp;{brandSuffix}</span></a
   >
 
   <div class='flex items-center gap-x-2'>
@@ -222,6 +225,27 @@ const searchHref = localizedPath('/search', lang)
   }
   :global(.dark) header-component.not-top {
     background-color: hsl(var(--muted) / var(--un-bg-opacity));
+  }
+
+  .brand-suffix {
+    display: inline-block;
+    max-width: 4rem;
+    overflow: hidden;
+    vertical-align: bottom;
+    transition:
+      max-width 0.3s,
+      opacity 0.2s;
+  }
+  @media (min-width: 768px) {
+    .not-top .brand-suffix {
+      max-width: 0;
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand-suffix {
+      transition: none;
+    }
   }
 
   /* header menu */
