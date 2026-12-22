@@ -1,6 +1,7 @@
 ---
 import { Button, Collapse, Spoiler, Timeline } from 'astro-pure/user'
 import PageLayout from '@/layouts/CommonPage.astro'
+import IntroVideo from '@/components/about/IntroVideo.astro'
 import Substats from '@/components/about/Substats.astro'
 import ToolSection from '@/components/about/ToolSection.astro'
 import Comment from '@/components/comment/Comment.astro'
@@ -31,6 +32,7 @@ const headings = [
   <p>
     My motto: Build fast, learn faster. <Spoiler />
   </p>
+  <IntroVideo class='my-6' />
   <Button title='Sponsor Me' class='w-fit' href='/en/projects#sponsorship' style='ahead' />
 
   {
