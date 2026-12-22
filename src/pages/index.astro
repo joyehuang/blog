@@ -9,6 +9,7 @@ import { PostPreview } from 'astro-pure/components/pages'
 import { getBlogCollection, sortMDByDate } from 'astro-pure/server'
 import { Button, Card, Icon, Label } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
+import IntroVideo from '@/components/about/IntroVideo.astro'
 import JiajiaMascot from '@/components/blog/JiajiaMascot.astro'
 import LinkCard from '@/components/home/LinkCard.astro'
 import Section from '@/components/home/Section.astro'
@@ -394,6 +395,10 @@ const hasTalks = (await getCollection('talks')).some(
           </div>
         </div>
       </section>
+
+      <Section title='Intro'>
+        <IntroVideo />
+      </Section>
       {
         allPostsByDate.length > 0 && (
           <Section title='Blog' data-jojo-stop='blog'>

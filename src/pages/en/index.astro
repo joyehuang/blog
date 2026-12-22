@@ -7,6 +7,7 @@ import avatar from 'src/assets/avatar.png'
 import { Quote } from 'astro-pure/advanced'
 import { Button, Card, Icon, Label } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
+import IntroVideo from '@/components/about/IntroVideo.astro'
 import PostPreviewEn from '@/components/blog/PostPreviewEn.astro'
 import LinkCard from '@/components/home/LinkCard.astro'
 import Section from '@/components/home/Section.astro'
@@ -190,6 +191,10 @@ const latestNotes = (await getCollection('notesEn'))
           cello, photography.
         </p>
         <Button title='More about me' class='w-fit self-end' href='/en/about' style='ahead' />
+      </Section>
+
+      <Section title='Intro'>
+        <IntroVideo />
       </Section>
 
       {

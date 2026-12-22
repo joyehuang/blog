@@ -2,11 +2,19 @@
 /** Short self-introduction film. The file lives on R2, not in the repo. */
 import { getLangFromUrl } from '@/i18n/ui'
 
+import { cn } from 'astro-pure/utils'
+
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+
 const base = 'https://media.joyehuang.dev/intro/joye-intro-v5'
 const en = getLangFromUrl(Astro.url) === 'en'
 ---
 
-<figure class='not-prose my-6'>
+<figure class={cn('not-prose', className)}>
   <video
     class='aspect-video w-full rounded-xl border bg-muted'
     src={`${base}.mp4`}
