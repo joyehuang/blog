@@ -599,12 +599,12 @@ const hasTalks = (await getCollection('talks')).some(
   }
   <div
     id='jiajia-promo'
-    class='jiajia-promo fixed inset-0 z-60 items-center justify-center p-4'
+    class='jiajia-promo absolute inset-x-0 z-[71]'
     hidden
   >
     <div class='jiajia-promo-backdrop absolute inset-0' data-promo-dismiss></div>
     <div
-      class='jj jj-sheet jiajia-promo-card relative w-full max-w-lg p-6'
+      class='jj jj-sheet jiajia-promo-card absolute inset-x-4 mx-auto max-w-lg p-5 sm:p-6'
       role='dialog'
       aria-modal='true'
       aria-labelledby='jiajia-promo-title'
@@ -640,7 +640,7 @@ const hasTalks = (await getCollection('talks')).some(
       <div class='mt-3 flex items-center gap-3.5'>
         <JiajiaMascot id='promo-filo' mood='happy' interactive size={58} />
         <div>
-          <h2 id='jiajia-promo-title' class='jj-heading text-2xl font-bold'>
+          <h2 id='jiajia-promo-title' class='jj-heading text-lg font-bold sm:text-2xl'>
             夹夹 · Agent 工程踩坑问答
           </h2>
           <p class='jj-kicker text-xs'>做 Agent 卡住了？直接在下面问我，回车跳转到 jiajia.fun</p>
@@ -1068,9 +1068,15 @@ const hasTalks = (await getCollection('talks')).some(
         window.clearInterval(nudgeInterval)
       }
 
+      // 弹窗用 absolute 跟着视口走：iOS Safari 的浮动工具栏会把 fixed 遮罩截断，露出底下正文。
+      const placePromo = () => {
+        if (promo) promo.style.top = `${window.scrollY}px`
+      }
+
       const closePromo = () => {
         if (!promo || promo.hidden) return
         promo.hidden = true
+        window.removeEventListener('scroll', placePromo)
         document.documentElement.style.overflow = ''
         write(promoKey, String(Date.now()))
         openPopout()
@@ -1078,14 +1084,16 @@ const hasTalks = (await getCollection('talks')).some(
 
       const openPromo = () => {
         if (!promo) return openPopout()
+        placePromo()
+        window.addEventListener('scroll', placePromo, { passive: true })
         promo.hidden = false
         ensureCatalog()
         document.documentElement.style.overflow = 'hidden'
         const input = promo.querySelector('[data-promo-input]')
         if (input instanceof HTMLElement && window.matchMedia('(min-width: 640px)').matches) {
-          input.focus()
+          input.focus({ preventScroll: true })
         } else {
-          promo.querySelector('[data-promo-dismiss]')?.focus()
+          promo.querySelector('[data-promo-dismiss]')?.focus({ preventScroll: true })
         }
       }
 
@@ -1331,6 +1339,12 @@ const hasTalks = (await getCollection('talks')).some(
   }
 
   .jiajia-promo-card {
+    --promo-vh: 100vh;
+    top: calc(var(--promo-vh) / 2);
+    max-height: calc(var(--promo-vh) - 2rem);
+    translate: 0 -50%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 22px;
     animation: jj-rise 0.38s var(--jj-ease) both;
   }
@@ -1796,12 +1810,10 @@ const hasTalks = (await getCollection('talks')).some(
   }
 
   /* ---------- 首访弹窗遮罩与动效 ---------- */
+  /* 遮罩高到工具栏收起时的视口（lvh），卡片只在看得见的区域（dvh）里居中，放不下就内部滚动。 */
   .jiajia-promo {
-    display: flex;
-  }
-
-  .jiajia-promo[hidden] {
-    display: none;
+    height: 100vh;
+    height: 100lvh;
   }
 
   .jiajia-promo-backdrop {
@@ -1809,6 +1821,18 @@ const hasTalks = (await getCollection('talks')).some(
     background-image: linear-gradient(hsl(var(--foreground) / 0.12), hsl(var(--foreground) / 0.12));
     backdrop-filter: blur(6px);
     animation: jj-fade-in 0.25s ease both;
+  }
+
+  @supports (height: 100dvh) {
+    .jiajia-promo-card {
+      --promo-vh: 100dvh;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .jiajia-promo-card [data-jj-default-starters] .jj-answer-link-desc {
+      display: none;
+    }
   }
 
   .jiajia-popout-nudge {
