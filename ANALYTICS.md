@@ -342,7 +342,7 @@ view per action. Clicks on links inside the sections are left to their own
 events (`project_link_click`, `github_link_click`) and Pages; the bubble's own
 links (the Bilibili live room, the Links page) are left to Pages (`/links`)
 and outbound-link tracking. The `talks` stop is about the live streams that
-replaced the group talks (2026-10-03); the `notes` stop also introduces Lab;
+replaced the group talks (2026-10-03); the `notes` stop also introduces Joye Lab;
 Open Source, Education and Skills are not stops. Each stop is talked through in several bubbles; moving between bubbles
 is not tracked.
 
@@ -412,14 +412,14 @@ Fire once per method per pageview.
 ### `project_link_click`
 
 User clicks a project destination from the Projects page, a homepage product
-section (Experience, Product, Joye Lab), the Lab index, a homepage product promo
+section (Experience, Product, Joye Lab), a homepage product promo
 surface (first-visit popup, corner popout), or an end-of-article / note product callout.
 
 Required properties:
 
 - `locale`: `zh` | `en`
 - `page`: current pathname
-- `surface`: `home_experience` | `home_product` | `home_interview` | `home_popup` | `home_popout` | `home_lab` | `lab_index` | `projects` | `article_callout` | `note_callout`
+- `surface`: `home_experience` | `home_product` | `home_interview` | `home_popup` | `home_popout` | `home_lab` | `projects` | `article_callout` | `note_callout`
 - `section`: `experience` | `open_source` | `programs` | `learnings` | `theme` | `product` | `interview` | `lab`
 - `project`: stable project identifier
 - `link_type`: `site` | `github` | `doc` | `release`

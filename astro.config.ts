@@ -104,6 +104,28 @@ const jojoAlias = (entry: 'runtime' | 'static') =>
         )
       )
 
+const LAB_HOME = 'https://joyehuang.dev/frontend/lab/'
+const LAB_SLUGS = [
+  'delayed-spinner',
+  'generous-hit-area',
+  'info-hierarchy',
+  'no-animation-for-frequent',
+  'origin-aware-popover',
+  'skeleton-screens',
+  'smooth-typing',
+  'status-shapes',
+  'tabular-numbers',
+  'theme-icon-swap'
+]
+const labRedirects = Object.fromEntries(
+  ['/lab', '/en/lab'].flatMap((base) => [
+    [base, LAB_HOME],
+    ...LAB_SLUGS.map((slug) => [`${base}/${slug}`, `https://joyehuang.dev/frontend/${slug}/`]),
+    // old list pages (/lab/2) and anything unknown
+    [`${base}/[...id]`, LAB_HOME]
+  ])
+)
+
 // https://astro.build/config
 export default defineConfig({
   // Top-Level Options
@@ -119,7 +141,10 @@ export default defineConfig({
       '/blog/20260410---openharnessphase1/post',
     '/archive/[...id]': '/notes/[...id]',
     '/en/archive': '/en/notes',
-    '/en/archive/[...id]': '/en/notes/[...id]'
+    '/en/archive/[...id]': '/en/notes/[...id]',
+
+    // Lab moved out to its own site; every write-up kept its slug there.
+    ...labRedirects
   },
 
   // Adapter

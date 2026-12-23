@@ -15,7 +15,7 @@ export function summarize(pages) {
   const buckets = Object.groupBy(
     pages,
     (p) =>
-      `${p.noindex ? 'noindex' : 'indexable'}/${/^\/en(?:\/|$)/.test(p.path) ? 'en' : 'zh'}/${/\/tags(?:\/|$)/.test(p.path) ? 'tag' : /\/(?:blog\/.+\/post|notes\/(?!tags(?:\/|$))[^/]*[^\d/][^/]*|lab\/[^/]*[^\d/][^/]*)$/.test(p.path) ? 'article' : 'section'}`
+      `${p.noindex ? 'noindex' : 'indexable'}/${/^\/en(?:\/|$)/.test(p.path) ? 'en' : 'zh'}/${/\/tags(?:\/|$)/.test(p.path) ? 'tag' : /\/(?:blog\/.+\/post|notes\/(?!tags(?:\/|$))[^/]*[^\d/][^/]*)$/.test(p.path) ? 'article' : 'section'}`
   )
   return {
     total: pages.length,
