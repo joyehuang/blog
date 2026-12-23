@@ -1,0 +1,84 @@
+---
+/**
+ * Doorway to joyehuang.dev (Joye Lab), the sibling site for films, browser
+ * games and frontend experiments. Each still opens its own section there.
+ */
+import { Image } from 'astro:assets'
+import { getLangFromUrl } from '@/i18n/ui'
+
+import film from '@/assets/joye-lab/film.jpg'
+import frontend from '@/assets/joye-lab/frontend.jpg'
+import game from '@/assets/joye-lab/game.jpg'
+
+const en = getLangFromUrl(Astro.url) === 'en'
+const origin = 'https://joyehuang.dev'
+
+const rooms = en
+  ? [
+      { href: '/films/', image: film, title: 'Films', text: 'Shorts written in code with AI' },
+      { href: '/games/', image: game, title: 'Games', text: 'Play them in the browser' },
+      {
+        href: '/frontend/',
+        image: frontend,
+        title: 'Frontend',
+        text: 'Pages you can poke and drag'
+      }
+    ]
+  : [
+      { href: '/films/', image: film, title: '影片', text: '和 AI 一起用代码拍的短片' },
+      { href: '/games/', image: game, title: '游戏', text: '打开浏览器就能玩' },
+      { href: '/frontend/', image: frontend, title: '前端实验', text: '能拖、能按、能拧的页面' }
+    ]
+
+const analytics = {
+  'data-analytics-event': 'project_link_click',
+  'data-analytics-surface': 'home_lab',
+  'data-analytics-section': 'lab',
+  'data-analytics-project': 'joye_lab',
+  'data-analytics-link-type': 'site'
+}
+---
+
+<p class='text-muted-foreground'>
+  {
+    en
+      ? 'My playground lives next door at joyehuang.dev. The site is in Chinese, but most of it needs no reading.'
+      : '好玩的东西放在隔壁 joyehuang.dev，都能直接打开看、上手玩。'
+  }
+</p>
+<ul class='not-prose grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3'>
+  {
+    rooms.map((room) => (
+      <li>
+        <a
+          href={origin + room.href}
+          target='_blank'
+          rel='noopener'
+          class='lab-room flex h-full overflow-hidden rounded-2xl border bg-muted no-underline transition-all hover:border-foreground/25 hover:shadow-sm sm:flex-col'
+          {...analytics}
+        >
+          <Image
+            src={room.image}
+            alt=''
+            widths={[320, 640]}
+            sizes='(max-width: 640px) 9rem, 16rem'
+            class='aspect-[16/10] w-36 shrink-0 object-cover sm:w-full'
+            loading='lazy'
+          />
+          <span class='flex flex-col justify-center gap-y-0.5 px-4 py-3'>
+            <span class='font-medium'>{room.title}</span>
+            <span class='text-sm text-muted-foreground'>{room.text}</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  @media (prefers-reduced-motion: reduce) {
+    .lab-room {
+      transition: none;
+    }
+  }
+</style>

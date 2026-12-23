@@ -57,7 +57,7 @@ export const theme: ThemeUserConfig = {
 
   /** Configure the footer of your site. */
   footer: {
-    links: [],
+    links: [{ title: 'Joye Lab', link: 'https://joyehuang.dev', style: 'text-sm', pos: 1 }],
     /** Enable displaying a “Astro & Pure theme powered” link in your site’s footer. */
     credits: true,
     /** Optional details about the social media accounts for this site. */

@@ -9,6 +9,7 @@ import { Button, Card, Icon, Label } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import IntroVideo from '@/components/about/IntroVideo.astro'
 import PostPreviewEn from '@/components/blog/PostPreviewEn.astro'
+import JoyeLabCard from '@/components/home/JoyeLabCard.astro'
 import LinkCard from '@/components/home/LinkCard.astro'
 import Section from '@/components/home/Section.astro'
 import SiteStats from '@/components/home/SiteStats.astro'
@@ -195,6 +196,22 @@ const latestNotes = (await getCollection('notesEn'))
 
       <Section title='Intro'>
         <IntroVideo />
+      </Section>
+
+      <Section title='Joye Lab'>
+        <JoyeLabCard />
+        <Button
+          title='Visit Joye Lab'
+          class='w-fit self-end'
+          href='https://joyehuang.dev'
+          target='_blank'
+          style='ahead'
+          data-analytics-event='project_link_click'
+          data-analytics-surface='home_lab'
+          data-analytics-section='lab'
+          data-analytics-project='joye_lab'
+          data-analytics-link-type='site'
+        />
       </Section>
 
       {
