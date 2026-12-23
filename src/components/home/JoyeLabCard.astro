@@ -12,6 +12,7 @@ import game from '@/assets/joye-lab/game.jpg'
 
 const en = getLangFromUrl(Astro.url) === 'en'
 const origin = 'https://joyehuang.dev'
+const utm = '?utm_source=joyehuang.me&utm_medium=referral'
 
 const rooms = en
   ? [
@@ -20,14 +21,14 @@ const rooms = en
       {
         href: '/frontend/',
         image: frontend,
-        title: 'Frontend',
+        title: 'Feel',
         text: 'Pages you can poke and drag'
       }
     ]
   : [
       { href: '/films/', image: film, title: '影片', text: '和 AI 一起用代码拍的短片' },
       { href: '/games/', image: game, title: '游戏', text: '打开浏览器就能玩' },
-      { href: '/frontend/', image: frontend, title: '前端实验', text: '能拖、能按、能拧的页面' }
+      { href: '/frontend/', image: frontend, title: '手感', text: '能拖、能按、能拧的小东西' }
     ]
 
 const analytics = {
@@ -51,7 +52,7 @@ const analytics = {
     rooms.map((room) => (
       <li>
         <a
-          href={origin + room.href}
+          href={origin + room.href + utm}
           target='_blank'
           rel='noopener'
           class='lab-room flex h-full overflow-hidden rounded-2xl border bg-muted no-underline transition-all hover:border-foreground/25 hover:shadow-sm sm:flex-col'
