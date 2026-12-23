@@ -134,8 +134,7 @@ Notes 的 `status` 可选：
 - `ThemeProvider.astro`: 主题切换、系统主题同步和 toast。
 - `TranslationNotice.astro`: 英文站点翻译进度提示。
 - `WechatReveal.astro`: 微信号悬停/聚焦显示。
-- `about/Substats.astro`: 关于页外部平台数据/粉丝数展示。
-- `about/ToolSection.astro`: 关于页工具栈展示。
+- `about/Substats.astro`: 关于页外部平台粉丝数展示（数据源在 `src/data/social-stats.ts`）。
 - `blog/CopyrightEn.astro`: 英文博客详情页版权卡片，日期走 en-US。
 - `blog/FeatureCalloutCard.astro`: 博客内功能/重点卡片。
 - `blog/TalkEpisodeCard.astro`: 博客内嵌分享会入口卡片。
@@ -144,11 +143,11 @@ Notes 的 `status` 可选：
 - `comment/PageInfo.astro`: 页面浏览量/评论元信息。
 - `comment/ViewCounter.astro`: 浏览量计数。
 - `contact/ContactQR.astro`: 联系页二维码卡片。
+- `home/HomeProjects.astro`: 首页 Projects（Joye Lab + 开源仓库，数据在 `src/data/home-projects.ts`）。
 - `home/LinkCard.astro`: 首页外链卡片。
 - `home/ProjectCard.astro`: 首页项目卡片。
 - `home/Section.astro`: 首页通用 section 容器。
 - `home/SiteStats.astro`: 首页站点统计。
-- `home/SkillLayout.astro`: 首页技能/工具布局。
 - `intro/IntroOverlay.astro`: 首页开场动效/引导层。
 - `links/FriendConstellation.astro`: 友链星座可视化。
 - `links/FriendList.astro`: 友链列表。

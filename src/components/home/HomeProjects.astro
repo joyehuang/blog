@@ -1,0 +1,55 @@
+---
+/** Home page Projects: the Joye Lab doorway, then a short list of public repos. */
+import { getHomeRepos, type HomeLocale } from '@/data/home-projects'
+
+import { Button } from 'astro-pure/user'
+import JoyeLabCard from '@/components/home/JoyeLabCard.astro'
+import LinkCard from '@/components/home/LinkCard.astro'
+
+interface Props {
+  lang: HomeLocale
+}
+
+const { lang } = Astro.props
+const en = lang === 'en'
+const repos = await getHomeRepos(lang)
+---
+
+<h3 class='text-lg font-medium'>Joye Lab</h3>
+<JoyeLabCard />
+<Button
+  title={en ? 'Visit Joye Lab' : '去 Joye Lab'}
+  class='w-fit self-end'
+  href='https://joyehuang.dev/?utm_source=joyehuang.me&utm_medium=referral'
+  target='_blank'
+  style='ahead'
+  data-analytics-event='project_link_click'
+  data-analytics-surface='home_lab'
+  data-analytics-section='lab'
+  data-analytics-project='joye_lab'
+  data-analytics-link-type='site'
+/>
+<h3 class='text-lg font-medium'>Open Source</h3>
+<div class='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+  {
+    repos.map(({ repo, heading, description, stars }) => (
+      <LinkCard
+        class='h-full'
+        heading={heading}
+        subheading={description}
+        date={`⭐ ${stars}`}
+        href={`https://github.com/${repo}`}
+        data-analytics-event='github_link_click'
+        data-analytics-surface='home_open_source'
+        data-analytics-target='repo'
+        data-analytics-repo={repo}
+      />
+    ))
+  }
+</div>
+<Button
+  title={en ? 'More projects' : '更多项目'}
+  class='w-fit self-end'
+  href={en ? '/en/projects' : '/projects'}
+  style='ahead'
+/>
