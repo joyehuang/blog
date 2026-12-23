@@ -64,7 +64,7 @@ const exposeSingleSitemap = (): AstroIntegration => ({
           sources: [
             `src/pages${path}/index.astro`,
             'src/components/about/Substats.astro',
-            'src/components/about/ToolSection.astro'
+            'src/data/social-stats.ts'
           ]
         }))
       )
