@@ -157,7 +157,7 @@ describe('daily caps', () => {
 describe('agent loop', () => {
   type Reply = { text?: string; calls?: [string, unknown][] }
   const model = (replies: Reply[]) => {
-    const bodies: any[] = []
+    const bodies: { tool_choice: string; messages: { role: string; content: string }[] }[] = []
     const fetcher = (async (_: unknown, init: RequestInit) => {
       bodies.push(JSON.parse(init.body as string))
       const r = replies[Math.min(bodies.length, replies.length) - 1]
@@ -210,7 +210,7 @@ describe('agent loop', () => {
 
   it('stops looking things up after a few rounds and says so in words', async () => {
     let n = 0
-    const bodies: any[] = []
+    const bodies: { tool_choice: string; messages: { role: string; content: string }[] }[] = []
     const fetcher = (async (_: unknown, init: RequestInit) => {
       const b = JSON.parse(init.body as string)
       bodies.push(b)

@@ -52,7 +52,9 @@ const PAGE_META: Record<string, Record<Lang, [title: string, description: string
 const day = (d: Date | undefined) => d?.toISOString().slice(0, 10)
 
 function friendLinks(lang: Lang): string {
-  const tips = config.integ.links.applyTip.map(({ name, val }) => `- ${name}: ${val}`).join('\n')
+  const tips = (config.integ.links?.applyTip ?? [])
+    .map(({ name, val }) => `- ${name}: ${val}`)
+    .join('\n')
   const friends = links.friends[0].link_list.map((f) => `- ${f.name}: ${f.link}`).join('\n')
   return lang === 'zh'
     ? `## 申请友链\n1. 先在你的站点加上本站，信息：\n${tips}\n2. 在本页「Apply Links」表单填名字、网址、一句话介绍、头像地址并提交。系统会自动核验你的站点是否已加上本站，通过后自动上线，不用留言。\n\n## 现有友链\n${friends}`

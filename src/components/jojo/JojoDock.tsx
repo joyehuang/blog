@@ -17,8 +17,9 @@ import { initialPoke, poke } from '@/lib/jojo/poke'
 import { dockPresence, isEditable, keyboardLikelyOpen, type Presence } from '@/lib/jojo/presence'
 import { createStepPlayer, type Step } from '@/lib/jojo/steps'
 import type { EmotionId, StatusId } from '@jojo-web/runtime'
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ComponentType } from 'react'
 
+import type JojoChatView from './JojoChat'
 import JojoGuide from './JojoGuide'
 import LazyJojo, { loadJojoRuntime, useStill } from './LazyJojo'
 
@@ -55,7 +56,8 @@ const COPY = {
     replay: '再看一次开场',
     chatTitle: '聊天',
     chatState: '还没接上',
-    chatNote: '对话功能还在路上，现在不能发消息；等它真的上线，Jojo 会在这里回答。',
+    chatNote: '现在不能发消息；等接上了，Jojo 会在这里回答。',
+    newChat: '新对话',
     poke: '戳一下',
     tuck: '先躲一下',
     back: '叫 Jojo 回来',
@@ -73,8 +75,8 @@ const COPY = {
     replay: 'Replay the intro',
     chatTitle: 'Chat',
     chatState: 'not connected yet',
-    chatNote:
-      "Chat isn't live yet, so you can't send messages. When it really ships, Jojo will answer here.",
+    chatNote: "You can't send messages right now. Once chat is connected, Jojo will answer here.",
+    newChat: 'New chat',
     poke: 'Poke',
     tuck: 'Hide for now',
     back: 'Bring Jojo back',
@@ -85,10 +87,11 @@ const COPY = {
 
 /**
  * Scheme B — the resident dock. A small Jojo in the bottom-right corner that
- * opens into a menu of real shortcuts. It is a companion, not a chat: the chat
- * area is driven by a `ChatAdapter`, and today's adapter is "unavailable", so
- * there is no input box, no fake typing, no fake reply — just a plain "not
- * connected yet". Presence rules (lib/jojo/presence.ts): hidden while the intro
+ * opens into a chat about the site plus a few real shortcuts. The chat area is
+ * driven by a `ChatAdapter`: the first time the panel opens it asks the server
+ * whether chat is on, and only then loads the chat code and shows an input box.
+ * Otherwise it stays on the "unavailable" adapter and says so — no fake typing,
+ * no fake reply. Presence rules (lib/jojo/presence.ts): hidden while the intro
  * runs or an in-flow Jojo is on screen, while typing or with the soft keyboard
  * up, and over the comment box on phones; the visitor can tuck it away.
  * Reduced motion or Save-Data: no prefetch, no replay entry; a tap still swaps
@@ -123,7 +126,14 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
     setLive((n) => n + 1)
     void loadJojoRuntime().catch(() => {})
   }, [])
-  const adapter = useMemo<ChatAdapter>(() => createUnavailableChat(), [])
+  const [adapter, setAdapter] = useState<ChatAdapter>(createUnavailableChat)
+  const [ChatView, setChatView] = useState<ComponentType<
+    Parameters<typeof JojoChatView>[0]
+  > | null>(null)
+  const chatAsked = useRef(false)
+  const [composing, setComposing] = useState(false)
+  // text selected on the page when the visitor reached for Jojo
+  const [selection, setSelection] = useState('')
   const [chat, setChat] = useState(() => adapter.getState())
   const rootRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -133,8 +143,31 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
   const pokeState = useRef(initialPoke())
   const player = useRef<ReturnType<typeof createStepPlayer> | null>(null)
 
-  useEffect(() => adapter.subscribe(setChat), [adapter])
+  useEffect(() => {
+    setChat(adapter.getState())
+    return adapter.subscribe(setChat)
+  }, [adapter])
   useEffect(() => () => adapter.dispose(), [adapter])
+
+  // the first open connects the chat, if the server has one
+  useEffect(() => {
+    if (!open || chatAsked.current) return
+    chatAsked.current = true
+    void (async () => {
+      try {
+        const [site, view] = await Promise.all([
+          import('@/lib/jojo/chat/site'),
+          import('./JojoChat')
+        ])
+        if (!(await site.chatAvailable())) return
+        setChatView(() => view.default)
+        setAdapter(site.createSiteChat())
+      } catch {
+        // failed to load: the shortcuts still work, a later open asks again
+        chatAsked.current = false
+      }
+    })()
+  }, [open])
 
   // mode, tucked state, intro
   useEffect(() => {
@@ -194,8 +227,14 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
     document.addEventListener('focusin', onFocus)
     document.addEventListener('focusout', onBlur)
     const vv = window.visualViewport
-    const onVV = () => setKeyboard(keyboardLikelyOpen(window.innerHeight, vv?.height))
+    const onVV = () => {
+      setKeyboard(keyboardLikelyOpen(window.innerHeight, vv?.height))
+      // fixed elements sit behind an iOS keyboard: lift the dock by its height
+      const covered = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0
+      rootRef.current?.style.setProperty('--jd-kb', `${Math.round(covered)}px`)
+    }
     vv?.addEventListener('resize', onVV)
+    vv?.addEventListener('scroll', onVV)
     const mq = window.matchMedia('(max-width: 640px)')
     const onMq = () => setCompact(mq.matches)
     onMq()
@@ -204,6 +243,7 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
       document.removeEventListener('focusin', onFocus)
       document.removeEventListener('focusout', onBlur)
       vv?.removeEventListener('resize', onVV)
+      vv?.removeEventListener('scroll', onVV)
       mq.removeEventListener('change', onMq)
     }
   }, [])
@@ -224,6 +264,7 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
     anchorInView,
     editingElsewhere: editing,
     keyboardOpen: keyboard,
+    composing,
     commentsInView,
     compact,
     open,
@@ -302,6 +343,15 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
   // no prefetch while still: the engine loads only on an explicit tap
   const prefetch = () => {
     if (!stillReason()) wake()
+  }
+
+  // a tap on Jojo clears the page selection, so pick it up on the way down
+  const grabSelection = () => {
+    if (open) return
+    const picked = window.getSelection()
+    const text = picked?.toString().trim() ?? ''
+    const inPage = picked?.anchorNode && document.querySelector('main')?.contains(picked.anchorNode)
+    setSelection(inPage && text.length > 1 ? text.slice(0, 1500) : '')
   }
 
   const toggle = () => {
@@ -400,6 +450,8 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
   // components by rendering them, and a bare `null` on the server fails that.
   if (!enabled) return <div className='jojo-dock' data-presence='hidden' hidden />
 
+  const chatting = !!ChatView && adapter.capabilities.compose
+  const talked = chatting && chat.messages.length > 0
   const realStatus = statusForPhase(chat.phase)
   const status = previewStatus ?? realStatus
   // reduced motion / Save-Data: the intro would be refused, so do not offer it
@@ -411,6 +463,7 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
       className='jojo-dock'
       data-presence={presence}
       data-open={open ? '' : undefined}
+      data-chat={chatting ? (talked ? 'talking' : 'ready') : undefined}
       inert={presence === 'hidden' ? true : undefined}
     >
       <button
@@ -431,6 +484,7 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? t.close : t.open}
+        onPointerDown={grabSelection}
         onClick={toggle}
         onPointerEnter={prefetch}
         onFocus={prefetch}
@@ -459,8 +513,13 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
         <header className='jojo-dock-head'>
           <div>
             <p className='jojo-dock-name'>Jojo</p>
-            <p className='jojo-dock-tagline'>{t.tagline}</p>
+            {!talked && <p className='jojo-dock-tagline'>{t.tagline}</p>}
           </div>
+          {talked && (
+            <button type='button' className='jojo-dock-new' onClick={() => adapter.clear?.()}>
+              {t.newChat}
+            </button>
+          )}
           <button
             type='button'
             className='jojo-dock-icon'
@@ -479,55 +538,68 @@ export default function JojoDock({ lang, links, home, review = false, staticSvg 
           </button>
         </header>
 
-        <nav ref={navRef} className='jojo-dock-nav' aria-label={t.nav}>
-          {home && (
-            <button type='button' onClick={onGuide}>
-              <span>{t.guide}</span>
-            </button>
-          )}
-          {links.latest && (
-            <a href={links.latest.href}>
-              <span>{t.latest}</span>
-              <small>{links.latest.title}</small>
+        {!talked && (
+          <nav ref={navRef} className='jojo-dock-nav' aria-label={t.nav}>
+            {home && (
+              <button type='button' onClick={onGuide}>
+                <span>{t.guide}</span>
+              </button>
+            )}
+            {links.latest && (
+              <a href={links.latest.href}>
+                <span>{t.latest}</span>
+                <small>{links.latest.title}</small>
+              </a>
+            )}
+            {links.pool.length > 1 && (
+              <button type='button' onClick={onRandom}>
+                <span>{t.random}</span>
+              </button>
+            )}
+            <a href={`${links.about}#jojo`}>
+              <span>{t.who}</span>
             </a>
-          )}
-          {links.pool.length > 1 && (
-            <button type='button' onClick={onRandom}>
-              <span>{t.random}</span>
-            </button>
-          )}
-          <a href={`${links.about}#jojo`}>
-            <span>{t.who}</span>
-          </a>
-          {canReplay && (
-            <button type='button' onClick={onReplay}>
-              <span>{t.replay}</span>
-            </button>
-          )}
-        </nav>
+            {canReplay && (
+              <button type='button' onClick={onReplay}>
+                <span>{t.replay}</span>
+              </button>
+            )}
+          </nav>
+        )}
 
-        <div className='jojo-dock-chat' data-phase={chat.phase}>
-          <p className='jojo-dock-chat-line'>
-            <span className='jojo-dock-chat-dot' aria-hidden='true' />
-            <span>
-              {t.chatTitle} · {t.chatState}
-            </span>
-          </p>
-          <p className='jojo-dock-chat-note'>{t.chatNote}</p>
-          {/* A composer is rendered only for an adapter that can really send
-              (`capabilities.compose`); the unavailable adapter never can. */}
-        </div>
+        {chatting ? (
+          <ChatView
+            lang={lang}
+            adapter={adapter}
+            state={chat}
+            selection={selection}
+            onClearSelection={() => setSelection('')}
+            onComposing={setComposing}
+          />
+        ) : (
+          <div className='jojo-dock-chat' data-phase={chat.phase}>
+            <p className='jojo-dock-chat-line'>
+              <span className='jojo-dock-chat-dot' aria-hidden='true' />
+              <span>
+                {t.chatTitle} · {t.chatState}
+              </span>
+            </p>
+            <p className='jojo-dock-chat-note'>{t.chatNote}</p>
+          </div>
+        )}
 
         {previewStatus && <p className='jojo-dock-preview'>{t.preview}</p>}
 
-        <footer className='jojo-dock-foot'>
-          <button type='button' onClick={onPoke}>
-            {t.poke}
-          </button>
-          <button type='button' onClick={onTuck}>
-            {t.tuck}
-          </button>
-        </footer>
+        {!talked && (
+          <footer className='jojo-dock-foot'>
+            <button type='button' onClick={onPoke}>
+              {t.poke}
+            </button>
+            <button type='button' onClick={onTuck}>
+              {t.tuck}
+            </button>
+          </footer>
+        )}
       </section>
       {guide && (
         <JojoGuide
