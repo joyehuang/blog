@@ -8,8 +8,8 @@ describe('guide stops', () => {
       ['blog', 'notes', 'talks', 'experience', 'blog', 'opensource', 'education', 'skills'],
       'zh'
     )
-    expect(s.map((x) => x.id)).toEqual(['blog', 'notes', 'talks', 'experience'])
-    // the English home has no Product or Talks, and nothing is said about them
+    expect(s.map((x) => x.id)).toEqual(['blog', 'notes', 'experience'])
+    // the English home has no Product, and nothing is said about it
     expect(guideStops(STOP_ORDER, 'en').map((x) => x.id)).toEqual(['blog', 'notes', 'experience'])
   })
 
@@ -73,8 +73,6 @@ describe('guide stops', () => {
         }
       }
     }
-    const live = guideStops(['talks'], 'zh')[0]
-    expect(live.bubbles.some((b) => b.link?.href.includes('bilibili.com'))).toBe(true)
   })
 
   it('ends with a way to swap friend links', () => {

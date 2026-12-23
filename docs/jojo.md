@@ -35,9 +35,8 @@ family). This site shows it in three ways that are designed to work together.
   bubbles carry what the section does not say: which post to start with for
   your situation (with links), what Notes are and what Joye Lab is
   (the sibling site, joyehuang.dev; Notes introduces it), what each product actually is (from
-  the products' own sites, each with a link), the live streams that replaced
-  the weekly talks. Stops: 夹夹, Blog, Notes (+ Joye Lab), 直播 (Talks),
-  Experience — Open Source, Education and Skills are skipped, and Blog leaves
+  the products' own sites, each with a link). Stops: 夹夹, Blog, Notes (+ Joye Lab),
+  Experience — Projects and Education are skipped, and Blog leaves
   out the OpenHarness post and the early Transformer series. The closing
   bubble links to
   `/links#apply-links` for friend links; `success` status at the end. Next

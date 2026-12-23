@@ -11,11 +11,10 @@ import { Button, Card, Icon, Label } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import IntroVideo from '@/components/about/IntroVideo.astro'
 import JiajiaMascot from '@/components/blog/JiajiaMascot.astro'
-import JoyeLabCard from '@/components/home/JoyeLabCard.astro'
+import HomeProjects from '@/components/home/HomeProjects.astro'
 import LinkCard from '@/components/home/LinkCard.astro'
 import Section from '@/components/home/Section.astro'
 import SiteStats from '@/components/home/SiteStats.astro'
-import SkillLayout from '@/components/home/SkillLayout.astro'
 import JojoHero from '@/components/jojo/JojoHero'
 import JojoIntro from '@/components/jojo/JojoIntro.astro'
 import JoJo from '@/components/mascot/JoJo'
@@ -61,67 +60,9 @@ const jiajiaStarterAnswers = [
   }
 ]
 
-const languages = ['TypeScript', 'JavaScript', 'Python', 'SQL']
-const frontend = ['React', 'Next.js', 'Tailwind CSS', 'Remotion', 'Vite']
-const backend = ['Node.js', 'Vercel', 'Supabase', 'AWS', 'Stripe', 'Inngest']
-const ai = [
-  'Claude Code',
-  'LLM',
-  'Transformer',
-  'Multi-Agent',
-  'RAG',
-  'Function Calling',
-  'Prompt Engineering'
-]
-const tools = ['Cursor', 'Git', 'Docker', 'Bun', 'Figma', 'ESLint/Prettier']
-
 const MAX_POSTS = 5
 const allPosts = await getBlogCollection()
 const allPostsByDate = sortMDByDate(allPosts).slice(0, MAX_POSTS)
-
-const openSourceRepos = [
-  {
-    owner: 'Joye-Co',
-    name: 'qqbot',
-    heading: 'qqbot (jiajia.fun)',
-    description: '把 QQ 群讨论沉淀为可搜索知识库与 MCP Server — jiajia.fun 现已开源',
-    fallbackStars: 4
-  },
-  {
-    owner: 'joyehuang',
-    name: 'Learn-Open-Harness',
-    heading: 'Learn-Open-Harness',
-    description: 'OpenHarness 零基础交互式教程 — Agent Loop、Tools、Memory、Multi-Agent',
-    fallbackStars: 297
-  },
-  {
-    owner: 'joyehuang',
-    name: 'minimind-notes',
-    heading: 'minimind-notes',
-    description: '从零构建 LLM — Transformer、Pretraining、SFT 的原理与对照实验',
-    fallbackStars: 93
-  }
-]
-
-async function fetchStars(owner: string, repo: string, fallback: number) {
-  try {
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
-      headers: { Accept: 'application/vnd.github+json' }
-    })
-    if (!res.ok) return fallback
-    const data = (await res.json()) as { stargazers_count?: number }
-    return data.stargazers_count ?? fallback
-  } catch {
-    return fallback
-  }
-}
-
-const openSource = await Promise.all(
-  openSourceRepos.map(async (r) => ({
-    ...r,
-    stars: await fetchStars(r.owner, r.name, r.fallbackStars)
-  }))
-)
 
 const MAX_NOTES = 4
 const noteTypeLabels: Record<string, string> = {
@@ -136,10 +77,6 @@ const allNotes = (await getCollection('notes')).filter((e) => !e.data.draft)
 const latestNotes = allNotes
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, MAX_NOTES)
-
-const hasTalks = (await getCollection('talks')).some(
-  (t) => !t.data.draft && t.data.status === 'published'
-)
 ---
 
 <PageLayout meta={{ title: 'Home' }} highlightColor='#659EB9'>
@@ -401,20 +338,8 @@ const hasTalks = (await getCollection('talks')).some(
         <IntroVideo />
       </Section>
 
-      <Section title='Joye Lab'>
-        <JoyeLabCard />
-        <Button
-          title='去 Joye Lab'
-          class='w-fit self-end'
-          href='https://joyehuang.dev/?utm_source=joyehuang.me&utm_medium=referral'
-          target='_blank'
-          style='ahead'
-          data-analytics-event='project_link_click'
-          data-analytics-surface='home_lab'
-          data-analytics-section='lab'
-          data-analytics-project='joye_lab'
-          data-analytics-link-type='site'
-        />
+      <Section title='Projects'>
+        <HomeProjects lang='zh' />
       </Section>
       {
         allPostsByDate.length > 0 && (
@@ -482,25 +407,6 @@ const hasTalks = (await getCollection('talks')).some(
         )
       }
 
-      {
-        hasTalks && (
-          <Section title='Live' data-jojo-stop='talks'>
-            <p class='text-muted-foreground'>
-              现在不定期在 <a
-                href='https://space.bilibili.com/3546914882587480'
-                target='_blank'
-                rel='noopener noreferrer'
-                class='underline underline-offset-4 hover:text-foreground'
-              >
-                B 站直播
-              </a>
-              ：更像线上自习室，一起写代码、读文档，随时提问。之前的线上分享已经整理成博客，附录屏和幻灯片。
-            </p>
-            <Button title='往期分享' class='w-fit self-end' href='/talks' style='ahead' />
-          </Section>
-        )
-      }
-
       <Section title='Experience' data-jojo-stop='experience'>
         <LinkCard
           heading='Adastra Labs（石墨文档海外）'
@@ -559,22 +465,6 @@ const hasTalks = (await getCollection('talks')).some(
           </ul>
         </LinkCard>
       </Section>
-      <Section title='Open Source'>
-        {
-          openSource.map((repo) => (
-            <LinkCard
-              heading={repo.heading}
-              subheading={repo.description}
-              date={`⭐ ${repo.stars}`}
-              href={`https://github.com/${repo.owner}/${repo.name}`}
-              data-analytics-event='github_link_click'
-              data-analytics-surface='home_open_source'
-              data-analytics-target='repo'
-              data-analytics-repo={`${repo.owner}/${repo.name}`}
-            />
-          ))
-        }
-      </Section>
       <Section title='Education'>
         <Card
           as='a'
@@ -582,14 +472,6 @@ const hasTalks = (await getCollection('talks')).some(
           subheading='理学学士 - 计算与软件工程'
           date='2月 2024 - 6月 2027'
         />
-      </Section>
-
-      <Section title='Skills'>
-        <SkillLayout title='Languages' skills={languages} />
-        <SkillLayout title='Frontend' skills={frontend} />
-        <SkillLayout title='Backend' skills={backend} />
-        <SkillLayout title='AI & Agent' skills={ai} />
-        <SkillLayout title='Tools' skills={tools} />
       </Section>
 
       <SiteStats />

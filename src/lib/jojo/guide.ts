@@ -8,10 +8,10 @@ import type { EmotionId, StatusId } from '@jojo-web/runtime'
  * post to start with for your situation, what Notes and Lab are, what each
  * product actually is — taken from Joye's posts and notes, the Lab entries and
  * the products' own sites. Only stops that exist on the page are visited (the
- * English home has no Product or Talks).
+ * English home has no Product).
  */
 
-export type StopId = 'product' | 'blog' | 'notes' | 'talks' | 'experience'
+export type StopId = 'product' | 'blog' | 'notes' | 'experience'
 
 export interface Bubble {
   text: string
@@ -30,18 +30,16 @@ export interface Stop {
   mood: EmotionId
 }
 
-export const STOP_ORDER: readonly StopId[] = ['product', 'blog', 'notes', 'talks', 'experience']
+export const STOP_ORDER: readonly StopId[] = ['product', 'blog', 'notes', 'experience']
 
 const MOODS: Record<StopId, EmotionId> = {
   product: 'smug',
   blog: 'think',
   notes: 'curious',
-  talks: 'happy',
   experience: 'focus'
 }
 
 export const JOYE_LAB = 'https://joyehuang.dev/?utm_source=joyehuang.me&utm_medium=referral'
-export const BILIBILI = 'https://space.bilibili.com/3546914882587480'
 const post = (lang: 'zh' | 'en', slug: string) => `${lang === 'en' ? '/en' : ''}/blog/${slug}/post`
 const site = (href: string, label: string) => ({ href, label, external: true })
 
@@ -118,19 +116,6 @@ const COPY: Record<'zh' | 'en', Partial<Record<StopId, Copy>>> = {
           text: '好玩的东西放在隔壁 Joye Lab：AI 影片、浏览器小游戏，还有能拖、能按、能拧的前端小东西，都能直接打开上手玩。',
           mood: 'happy',
           link: site(JOYE_LAB, '去 Joye Lab 玩玩')
-        }
-      ]
-    },
-    talks: {
-      title: '直播',
-      bubbles: [
-        {
-          text: 'Joye 在群里办过两次线上分享，现在改成在 B 站直播了。那两次的录屏和文字版都整理成了博客，点「往期分享」能回看。'
-        },
-        {
-          text: '直播不一定每次都有主题，更像一个线上自习室：Joye 写代码、读文档、做项目，你可以一起学、随时提问，也可以挂着各忙各的。一个人学容易焦虑，一群人一起会轻松很多。',
-          mood: 'laugh',
-          link: site(BILIBILI, '去 B 站看看')
         }
       ]
     },
