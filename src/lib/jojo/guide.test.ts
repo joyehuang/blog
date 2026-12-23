@@ -51,10 +51,10 @@ describe('guide stops', () => {
     }
   })
 
-  it('mentions Lab inside Notes, with a link to it', () => {
+  it('mentions Joye Lab inside Notes, with a link to its own site', () => {
     for (const lang of ['zh', 'en'] as const) {
       const notes = guideStops(['notes'], lang)[0].bubbles
-      expect(notes.some((b) => b.link?.href === '/lab')).toBe(true)
+      expect(notes.some((b) => b.link?.href.startsWith('https://joyehuang.dev/'))).toBe(true)
     }
   })
 
@@ -64,7 +64,7 @@ describe('guide stops', () => {
         for (const b of s.bubbles) {
           if (!b.link) continue
           if (b.link.href.startsWith('/')) {
-            expect(b.link.href).toMatch(/^(\/en)?\/(blog\/.+\/post|notes|lab)$/)
+            expect(b.link.href).toMatch(/^(\/en)?\/(blog\/.+\/post|notes)$/)
             expect(b.link.external).toBeFalsy()
           } else {
             expect(b.link.href).toMatch(/^https:\/\//)

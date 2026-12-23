@@ -33,10 +33,10 @@ family). This site shows it in three ways that are designed to work together.
   and talks it through in a few bubbles beside it, each with its own face
   (`src/lib/jojo/guide.ts`; a bubble can also show a status signal). The
   bubbles carry what the section does not say: which post to start with for
-  your situation (with links), what Notes are and what Lab is (Lab has no
-  home section, so Notes introduces it), what each product actually is (from
+  your situation (with links), what Notes are and what Joye Lab is
+  (the sibling site, joyehuang.dev; Notes introduces it), what each product actually is (from
   the products' own sites, each with a link), the live streams that replaced
-  the weekly talks. Stops: 夹夹, Blog, Notes (+ Lab), 直播 (Talks),
+  the weekly talks. Stops: 夹夹, Blog, Notes (+ Joye Lab), 直播 (Talks),
   Experience — Open Source, Education and Skills are skipped, and Blog leaves
   out the OpenHarness post and the early Transformer series. The closing
   bubble links to

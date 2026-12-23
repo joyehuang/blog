@@ -119,7 +119,13 @@ export default defineConfig({
       '/blog/20260410---openharnessphase1/post',
     '/archive/[...id]': '/notes/[...id]',
     '/en/archive': '/en/notes',
-    '/en/archive/[...id]': '/en/notes/[...id]'
+    '/en/archive/[...id]': '/en/notes/[...id]',
+
+    // Lab moved out to its own site; keep old bookmarks and links working.
+    '/lab': 'https://joyehuang.dev/',
+    '/lab/[...id]': 'https://joyehuang.dev/',
+    '/en/lab': 'https://joyehuang.dev/',
+    '/en/lab/[...id]': 'https://joyehuang.dev/'
   },
 
   // Adapter

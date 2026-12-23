@@ -40,6 +40,7 @@ const MOODS: Record<StopId, EmotionId> = {
   experience: 'focus'
 }
 
+export const JOYE_LAB = 'https://joyehuang.dev/?utm_source=joyehuang.me&utm_medium=referral'
 export const BILIBILI = 'https://space.bilibili.com/3546914882587480'
 const post = (lang: 'zh' | 'en', slug: string) => `${lang === 'en' ? '/en' : ''}/blog/${slug}/post`
 const site = (href: string, label: string) => ({ href, label, external: true })
@@ -114,14 +115,9 @@ const COPY: Record<'zh' | 'en', Partial<Record<StopId, Copy>>> = {
           link: { href: '/notes', label: '看全部笔记' }
         },
         {
-          text: '顺便说下 Notes 页顶上的 Lab：那里是前端小样，排版、布局、动效、交互里那些「其实可以更好」的小技巧，每条都能直接上手玩，再配一段为什么。',
+          text: '好玩的东西放在隔壁 Joye Lab：AI 影片、浏览器小游戏，还有能拖、能按、能拧的前端小东西，都能直接打开上手玩。',
           mood: 'happy',
-          link: { href: '/lab', label: '去 Lab 玩玩' }
-        },
-        {
-          text: '比如跳动的数字为什么要用等宽数字、加载提示为什么要晚一点出现。还有一条是 Joye 给我设计状态信号时想明白的：一个状态一个形状，动一下就停。',
-          mood: 'smug',
-          status: 'working'
+          link: site(JOYE_LAB, '去 Joye Lab 玩玩')
         }
       ]
     },
@@ -204,9 +200,9 @@ const COPY: Record<'zh' | 'en', Partial<Record<StopId, Copy>>> = {
           link: { href: '/en/notes', label: 'All notes' }
         },
         {
-          text: 'There is also Lab, a set of small frontend demos: typography, layout, motion and interaction tips you can play with, each with a why. Written in Chinese, but the demos speak for themselves.',
+          text: 'The playground lives next door at Joye Lab: AI films, browser games, and frontend toys you can poke and drag. The site is in Chinese, but most of it needs no reading.',
           mood: 'happy',
-          link: { href: '/lab', label: 'Open Lab' }
+          link: site(JOYE_LAB, 'Open Joye Lab')
         }
       ]
     },

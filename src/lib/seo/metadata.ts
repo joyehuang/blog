@@ -70,15 +70,15 @@ export function sectionMetadata(pathname: string) {
 }
 
 export function listingMetadata(
-  kind: 'blog' | 'notes' | 'thoughts' | 'lab',
+  kind: 'blog' | 'notes' | 'thoughts',
   en: boolean,
   page: number,
   titles: string[],
   tag?: string | number
 ) {
   const name = en
-    ? { blog: 'Blog', notes: 'Notes', thoughts: 'Thoughts', lab: 'Lab' }[kind]
-    : { blog: '博客', notes: '笔记', thoughts: '随笔', lab: '实验室' }[kind]
+    ? { blog: 'Blog', notes: 'Notes', thoughts: 'Thoughts' }[kind]
+    : { blog: '博客', notes: '笔记', thoughts: '随笔' }[kind]
   const subject = tag ? (en ? `${name} tagged “${tag}”` : `${name} · ${tag} 标签`) : name
   const suffix = en ? `Page ${page}` : `第 ${page} 页`
   const examples = titles.slice(0, 3).join(en ? '; ' : '；')
