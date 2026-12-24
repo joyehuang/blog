@@ -1,7 +1,7 @@
 import type { StatusId } from '@jojo-web/runtime'
 
 /**
- * The seam where a real chat backend plugs into the dock later. Two channels
+ * The seam between the dock and whatever answers. Two channels
  * stay separate on purpose:
  *  - `ChatPhase` is the *real* request lifecycle (drives Jojo's status shapes:
  *    working ring, needs-input bubble, success check, error mark, offline);
@@ -9,7 +9,7 @@ import type { StatusId } from '@jojo-web/runtime'
  * A phase is only ever set by an adapter reporting what actually happened.
  */
 export type ChatPhase =
-  | 'unavailable' // no backend connected — the only phase today
+  | 'unavailable' // no backend connected
   | 'idle' // connected, nothing in flight
   | 'working' // a request is in flight
   | 'needs-input' // the agent asked the visitor something
@@ -25,6 +25,22 @@ export interface ChatCapabilities {
 export interface ChatMessage {
   role: 'visitor' | 'jojo'
   text: string
+  /** what Jojo looked up for this answer, in order (real lookups only) */
+  steps?: readonly ChatStep[]
+  /** the answer was cut short (stopped or failed) */
+  partial?: boolean
+}
+
+export interface ChatStep {
+  tool: 'search' | 'read'
+  label: string
+}
+
+/** Where the question was asked from. */
+export interface ChatContext {
+  lang: 'zh' | 'en'
+  page: string
+  selection?: string
 }
 
 export interface ChatState {
@@ -40,7 +56,11 @@ export interface ChatAdapter {
   getState(): ChatState
   subscribe(listener: (state: ChatState) => void): () => void
   /** present only when `capabilities.compose` is true */
-  send?: (text: string) => Promise<void>
+  send?: (text: string, context: ChatContext) => Promise<void>
+  /** stop the answer in flight, keep what is there */
+  stop?: () => void
+  /** forget the conversation */
+  clear?: () => void
   dispose(): void
 }
 
@@ -72,7 +92,7 @@ export type ChatEvent =
   | { type: 'settled' }
 
 /**
- * Lifecycle reducer for a future adapter. Illegal transitions are ignored
+ * Lifecycle reducer for adapters. Illegal transitions are ignored
  * (e.g. an answer while unavailable), so a buggy backend cannot make Jojo
  * claim a success that never happened.
  */

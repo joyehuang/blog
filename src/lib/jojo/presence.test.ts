@@ -32,6 +32,12 @@ describe('dock presence', () => {
     expect(dockPresence({ ...base, keyboardOpen: true })).toBe('hidden')
   })
 
+  it('stays for the keyboard its own chat box opened', () => {
+    const typing = { ...base, open: true, keyboardOpen: true }
+    expect(dockPresence({ ...typing, composing: true })).toBe('shown')
+    expect(dockPresence(typing)).toBe('hidden')
+  })
+
   it('never covers the comment box on phones; desktop keeps the corner', () => {
     expect(dockPresence({ ...base, compact: true, commentsInView: true })).toBe('hidden')
     expect(dockPresence({ ...base, compact: false, commentsInView: true })).toBe('shown')

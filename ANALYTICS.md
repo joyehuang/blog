@@ -319,6 +319,20 @@ Required properties:
 Jojo seated beside the home avatar (added 2026-10-03; before that a tap there
 was a `jojo_poke`). At most once per page view per surface and action.
 
+### `jojo_chat`
+
+Visitor talks to Jojo in the dock. Added 2026-12-23.
+
+Required properties:
+
+- `locale`, `page`
+- `surface`: `jojo_dock`
+- `action`: `ask` | `answered` | `failed`
+
+At most once per page view per action, so it tells how many page views had a
+chat, not how many questions were asked. Never send the question, the answer or
+the selected text.
+
 ### `jojo_guide`
 
 Visitor takes the opt-in home tour ("带我逛逛首页" in the Jojo dock menu): Jojo
@@ -572,7 +586,7 @@ Implemented in current code:
 - `talk_join_intent`
 - `language_switch_click`
 - `page_not_found`
-- `jojo_poke`, `jojo_dock_action`, `jojo_guide`, `jojo_story_play` (Jojo builds only)
+- `jojo_poke`, `jojo_dock_action`, `jojo_chat`, `jojo_guide`, `jojo_story_play` (Jojo builds only)
 
 Legacy events retained only for historical data interpretation:
 

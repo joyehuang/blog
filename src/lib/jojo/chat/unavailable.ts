@@ -7,7 +7,8 @@ const STATE: ChatState = Object.freeze({
 })
 
 /**
- * The adapter the dock uses until a real backend exists. It cannot compose or
+ * The adapter the dock uses until the server says chat is available (and stays
+ * on when it isn't, e.g. no API key). It cannot compose or
  * send, never changes phase, and never reports success — so the dock renders
  * no input box and no reply, only an honest "not connected yet" line.
  */

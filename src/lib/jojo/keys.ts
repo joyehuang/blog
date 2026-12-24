@@ -7,6 +7,8 @@ export const JOJO_KEYS = {
   hello: 'joye:jojo:hello:v1',
   /** dock: 'tucked' when the visitor sent Jojo to the edge */
   dock: 'joye:jojo:dock:v1',
+  /** the current conversation (sessionStorage: gone when the tab closes) */
+  chat: 'joye:jojo:chat:v1',
   /** Preview review mode (sessionStorage, review builds only) */
   reviewMode: 'joye:jojo:review-mode'
 } as const

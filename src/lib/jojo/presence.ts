@@ -15,6 +15,8 @@ export interface PresenceInput {
   editingElsewhere: boolean
   /** visualViewport says a soft keyboard is covering the page */
   keyboardOpen: boolean
+  /** the visitor is typing in the dock's own chat box (then the keyboard is ours) */
+  composing?: boolean
   /** the comment area intersects the viewport */
   commentsInView: boolean
   /** narrow viewport (≤ 640px) */
@@ -29,7 +31,7 @@ export type Presence = 'hidden' | 'shown' | 'tucked'
 
 export function dockPresence(p: PresenceInput): Presence {
   if (!p.enabled || p.introRunning || p.guiding) return 'hidden'
-  if (p.editingElsewhere || p.keyboardOpen) return 'hidden'
+  if (p.editingElsewhere || (p.keyboardOpen && !p.composing)) return 'hidden'
   // an open panel stays until the visitor closes it; tucked can only be open
   // when the hero seat summoned the panel, and then Jojo comes out for it
   if (p.open) return 'shown'

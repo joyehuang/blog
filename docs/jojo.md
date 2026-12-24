@@ -20,9 +20,10 @@ family). This site shows it in three ways that are designed to work together.
 ### B · dock
 
 - **What:** a resident companion in the bottom-right corner with real
-  shortcuts, poke/tuck, and a chat area that honestly says chat is not
-  connected.
-- **Where:** `JojoDock.tsx`, `dock.css`, `src/lib/jojo/chat/*`, `presence.ts`.
+  shortcuts, poke/tuck, and a chat that answers questions about the site (see
+  [Chat](#chat)); without a backend it honestly says chat is not connected.
+- **Where:** `JojoDock.tsx`, `JojoChat.tsx`, `dock.css`, `src/lib/jojo/chat/*`,
+  `presence.ts`.
 - **JS:** a React island (`client:idle`) on every page.
 - **带我逛逛 (home only):** the first menu item, opt-in. Jojo leaves the
   corner and walks the visitor down the home page (`JojoGuide.tsx`, one rAF
@@ -75,6 +76,47 @@ family). This site shows it in three ways that are designed to work together.
   `tour.ts` plan, `kit.ts` helpers, `run.ts` runner). In dev and review
   builds `window.__jojoIntro.seek(t)` holds any frame.
 - **JS:** loaded only when it plays.
+
+## Chat
+
+Ask Jojo about anything published here. It searches, reads whole pages, and
+answers with links; it knows which page the visitor is on and what text they
+had selected when they opened the panel.
+
+- **Knowledge** (`src/lib/chat/docs.ts`): the content collections plus the
+  source of the standing pages (home, About, Contact, Projects, Links,
+  agent-teams), compiled into the server bundle. No snapshot, no sync script:
+  publishing is a deploy, and the deploy updates Jojo. Drafts are left out. A
+  new standing page has to be added to `PAGE_SOURCES` and `PAGE_META`.
+- **Agent** (`agent.ts`): DeepSeek's official API (`deepseek-flash`, thinking
+  off). The prompt carries the full catalogue (title, date, path, one-liner);
+  `search_site` (BM25 over sections, `knowledge.ts`) and `read_page` do the
+  rest, up to 4 rounds. When rounds run out the model is told so in words —
+  with `tool_choice: none` alone DeepSeek writes the tool call into the answer.
+  `stream.ts` also catches such a leak and drops any link that is not a real
+  page or anchor.
+- **Endpoint** (`src/pages/api/chat.ts`): `GET` says whether chat is on, `POST`
+  streams newline-delimited JSON (`protocol.ts`). Same-origin only.
+- **Privacy:** no login. The conversation lives in the tab's sessionStorage;
+  the server stores no questions or answers. Usage counts are keyed by a daily
+  HMAC of the IP and deleted after 3 days. Questions go to DeepSeek, and the
+  panel says so.
+- **Loading:** the chat code is fetched on the first panel open, not with the
+  page.
+
+Environment (server only):
+
+| Variable                        |                                                                        |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| `DEEPSEEK_API_KEY`              | required; without it the dock says chat is not connected               |
+| `DATABASE_URL` / `POSTGRES_URL` | required in production, for the daily caps (creates `jojo_chat_usage`) |
+| `JOJO_CHAT_DAILY_PER_VISITOR`   | questions per IP per day, default 30                                   |
+| `JOJO_CHAT_DAILY_TOTAL`         | questions per day for the whole site, default 1000                     |
+| `JOJO_CHAT=0`                   | switches chat off                                                      |
+
+`node scripts/chat/eval.mjs` asks a running dev server the questions visitors
+ask, with the real model, and checks answers, links and anchors. Run it after
+changing the prompt, the tools or the search.
 
 ## How they combine
 
