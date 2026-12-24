@@ -3,8 +3,10 @@ import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import SiteSearch from '@/components/search/SiteSearch.astro'
 
+export const prerender = true
+
 const meta = {
-  description: 'Search relative posts of the whole blog',
+  description: "Search Joye's blog posts and notes",
   noindex: true,
   title: 'Search'
 }
@@ -18,8 +20,7 @@ const meta = {
     </div>
 
     <div id='content' class='animate'>
-      <p>Enter a search term or phrase to search the blog.</p>
-      <SiteSearch />
+      <SiteSearch lang='en' />
     </div>
   </main>
 </PageLayout>
