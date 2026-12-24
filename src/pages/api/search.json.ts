@@ -1,19 +1,12 @@
 import type { APIRoute } from 'astro'
-import { getCollection } from 'astro:content'
+import { getSearchDocs, type SearchDoc } from '@/lib/search/docs'
+import { makeExcerpt, markdownToBlocks, termPattern, tokenize } from '@/lib/search/text'
 
 export const prerender = false
 
-type SearchDoc = {
-  collection: 'blog' | 'notes' | 'thoughts'
-  title: string
-  description?: string
-  url: string
-  date: string
-  tags: string[]
-  body: string
-}
+const MAX_RESULTS = 100
 
-type SearchResult = Omit<SearchDoc, 'body'> & {
+export type SearchResult = Omit<SearchDoc, 'source'> & {
   excerpt: string
   score: number
 }
@@ -22,14 +15,15 @@ export const GET: APIRoute = async ({ url }) => {
   const query = (url.searchParams.get('q') ?? '').trim()
   const limit = clampLimit(Number(url.searchParams.get('limit') ?? 10))
   const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'zh'
+  const terms = tokenize(query)
 
-  if (query.length < 2) {
+  if (terms.length === 0) {
     return json({ query, results: [] })
   }
 
-  const docs = await buildSearchDocs(lang)
+  const docs = await getSearchDocs(lang)
   const results = docs
-    .map((doc) => scoreDoc(doc, query))
+    .map((doc) => scoreDoc(doc, terms))
     .filter((result): result is SearchResult => Boolean(result))
     .sort((a, b) => b.score - a.score || b.date.localeCompare(a.date))
     .slice(0, limit)
@@ -48,155 +42,32 @@ function json(payload: unknown) {
 
 function clampLimit(limit: number) {
   if (!Number.isFinite(limit)) return 10
-  return Math.max(1, Math.min(20, Math.floor(limit)))
+  return Math.max(1, Math.min(MAX_RESULTS, Math.floor(limit)))
 }
 
-async function buildSearchDocs(lang: 'zh' | 'en'): Promise<SearchDoc[]> {
-  // en 集合的路由用 translationKey（.en 文件名 slug 化后不是合法路由）
-  if (lang === 'en') {
-    const [blogPosts, notesEntries] = await Promise.all([
-      getCollection('blogEn', ({ data }) => !data.draft && Boolean(data.translationKey)),
-      getCollection('notesEn', ({ data }) => !data.draft && Boolean(data.translationKey))
-    ])
-
-    const blogDocs = blogPosts.map<SearchDoc>((entry) => ({
-      collection: 'blog',
-      title: entry.data.title,
-      description: entry.data.description,
-      url: `/en/blog/${encodeURI(entry.data.translationKey!)}`,
-      date: formatDate(entry.data.publishDate),
-      tags: entry.data.tags,
-      body: normalizeBody((entry as { body?: string }).body ?? '')
-    }))
-
-    const noteDocs = notesEntries.map<SearchDoc>((entry) => ({
-      collection: 'notes',
-      title: entry.data.title,
-      description: entry.data.description,
-      url: `/en/notes/${encodeURI(entry.data.translationKey!)}`,
-      date: formatDate(entry.data.date),
-      tags: entry.data.tags,
-      body: normalizeBody((entry as { body?: string }).body ?? '')
-    }))
-
-    return [...blogDocs, ...noteDocs]
-  }
-
-  const [blogPosts, notesEntries, thoughtsEntries] = await Promise.all([
-    getCollection('blog', ({ data }) => !data.draft),
-    getCollection('notes', ({ data }) => !data.draft),
-    getCollection('thoughts', ({ data }) => !data.draft)
-  ])
-
-  const blogDocs = blogPosts.map<SearchDoc>((entry) => ({
-    collection: 'blog',
-    title: entry.data.title,
-    description: entry.data.description,
-    url: `/blog/${encodeURI(entry.id)}`,
-    date: formatDate(entry.data.publishDate),
-    tags: entry.data.tags,
-    body: normalizeBody((entry as { body?: string }).body ?? '')
-  }))
-
-  const noteDocs = notesEntries.map<SearchDoc>((entry) => ({
-    collection: 'notes',
-    title: entry.data.title,
-    description: entry.data.description,
-    url: `/notes/${encodeURI(entry.id)}`,
-    date: formatDate(entry.data.date),
-    tags: entry.data.tags,
-    body: normalizeBody((entry as { body?: string }).body ?? '')
-  }))
-
-  const thoughtDocs = thoughtsEntries.map<SearchDoc>((entry) => ({
-    collection: 'thoughts',
-    title: entry.data.title,
-    description: entry.data.description,
-    url: `/thoughts/${encodeURI(entry.id)}`,
-    date: formatDate(entry.data.date),
-    tags: entry.data.tags,
-    body: normalizeBody((entry as { body?: string }).body ?? '')
-  }))
-
-  return [...blogDocs, ...noteDocs, ...thoughtDocs]
-}
-
-function scoreDoc(doc: SearchDoc, query: string): SearchResult | null {
-  const terms = tokenize(query)
-  if (terms.length === 0) return null
-
-  const title = doc.title.toLowerCase()
-  const description = (doc.description ?? '').toLowerCase()
-  const tags = doc.tags.join(' ').toLowerCase()
-  const body = doc.body.toLowerCase()
-  const haystack = `${title} ${description} ${tags} ${body}`
+function scoreDoc({ source, ...doc }: SearchDoc, terms: string[]): SearchResult | null {
+  const blocks = markdownToBlocks(source)
+  const body = blocks.join('\n')
+  const description = doc.description ?? ''
+  const tags = doc.tags.join('\n')
 
   let score = 0
   for (const term of terms) {
-    if (!haystack.includes(term)) return null
-    if (title.includes(term)) score += 12
-    if (description.includes(term)) score += 7
-    if (tags.includes(term)) score += 5
-    score += countOccurrences(body, term)
+    const pattern = termPattern([term])
+    const termScore =
+      (doc.title.search(pattern) >= 0 ? 12 : 0) +
+      (description.search(pattern) >= 0 ? 7 : 0) +
+      (tags.search(pattern) >= 0 ? 5 : 0) +
+      (body.match(pattern)?.length ?? 0)
+    if (termScore === 0) return null
+    score += termScore
   }
 
-  return {
-    collection: doc.collection,
-    title: doc.title,
-    description: doc.description,
-    url: doc.url,
-    date: doc.date,
-    tags: doc.tags,
-    excerpt: makeExcerpt(doc, terms),
-    score
-  }
-}
+  // A hand-written summary that already contains every term beats any slice of the body.
+  const summarised = terms.every((term) => description.search(termPattern([term])) >= 0)
+  const excerpt = summarised
+    ? description
+    : makeExcerpt(blocks, terms) || description || blocks[0]?.slice(0, 120) || ''
 
-function tokenize(query: string) {
-  const normalized = query.toLowerCase().trim()
-  const parts = normalized.split(/\s+/).filter(Boolean)
-  return parts.length > 1 ? parts : normalized.length >= 2 ? [normalized] : []
-}
-
-function countOccurrences(text: string, term: string) {
-  let count = 0
-  let idx = text.indexOf(term)
-  while (idx !== -1) {
-    count += 1
-    idx = text.indexOf(term, idx + term.length)
-  }
-  return count
-}
-
-function makeExcerpt(doc: SearchDoc, terms: string[]) {
-  const source = doc.body || doc.description || doc.title
-  const lower = source.toLowerCase()
-  const hit = terms
-    .map((term) => lower.indexOf(term))
-    .filter((idx) => idx >= 0)
-    .sort((a, b) => a - b)[0]
-
-  const start = Math.max(0, (hit ?? 0) - 52)
-  const end = Math.min(source.length, start + 168)
-  const prefix = start > 0 ? '...' : ''
-  const suffix = end < source.length ? '...' : ''
-  return `${prefix}${source.slice(start, end).trim()}${suffix}`
-}
-
-function normalizeBody(body: string) {
-  return body
-    .replace(/^[ \t]*import\s+[^\n]*\n/gm, '')
-    .replace(/^[ \t]*export\s+[^\n]*\n/gm, '')
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/<([A-Z][A-Za-z0-9]*)\b[^>]*>([\s\S]*?)<\/\1>/g, '$2')
-    .replace(/^[ \t]*<[A-Z][\s\S]*?\/>\s*$/gm, '')
-    .replace(/!\[[^\]]*]\([^)]*\)/g, ' ')
-    .replace(/\[([^\]]+)]\([^)]*\)/g, '$1')
-    .replace(/[#>*_`~|:-]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-function formatDate(date: Date | string) {
-  return date instanceof Date ? date.toISOString().slice(0, 10) : String(date).slice(0, 10)
+  return { ...doc, excerpt, score }
 }
