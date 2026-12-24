@@ -128,7 +128,8 @@ export const integ: IntegrationUserConfig = {
       { date: "2026-10-27", content: "添加 <a href=\"https://clerimia.github.io/\" target=\"_blank\" rel=\"noopener noreferrer\">clerimia</a>。" },
       { date: "2026-12-11", content: "添加 <a href=\"https://suenyiyang.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Yiyang Suen</a>。" },
       { date: "2026-12-13", content: "添加 <a href=\"https://320323.xyz/\" target=\"_blank\" rel=\"noopener noreferrer\">mizu</a>。" },
-      { date: "2026-12-13", content: "添加 <a href=\"https://erfanblog.top/\" target=\"_blank\" rel=\"noopener noreferrer\">Erfan</a>。" }
+      { date: "2026-12-13", content: "添加 <a href=\"https://erfanblog.top/\" target=\"_blank\" rel=\"noopener noreferrer\">Erfan</a>。" },
+      { date: "2026-12-24", content: "添加 <a href=\"https://nelx-blog.vercel.app/\" target=\"_blank\" rel=\"noopener noreferrer\">NelxJoe的博客</a>。" }
     ],
     // Yourself link info
     applyTip: [

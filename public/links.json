@@ -257,6 +257,15 @@
           "since": "2026-12-13",
           "met": "互换友链",
           "note": "ta 在写 Agent 笔记，我也在拆 Harness 源码，我们都在给自己搭梯子。"
+        },
+        {
+          "name": "NelxJoe的博客",
+          "intro": "One Step at a Time",
+          "link": "https://nelx-blog.vercel.app/",
+          "avatar": "https://nelx-blog.vercel.app/assets/avatar.jpg",
+          "since": "2026-12-24",
+          "met": "互换友链",
+          "note": "我们都还在读书，都爱拼模型，也都在写自己的 Agent Harness。"
         }
       ]
     },
