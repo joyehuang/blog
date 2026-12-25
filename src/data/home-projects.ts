@@ -67,6 +67,15 @@ export const homeRepos: HomeRepo[] = [
       en: '26 original characters as SVG and React components, each with 16 emotions and 6 statuses'
     },
     fallbackStars: 2
+  },
+  {
+    repo: 'joyehuang/murmur',
+    heading: 'Murmur',
+    description: {
+      zh: '给 Personal Agent 的 Mac 语音输入：MLX 本地识别，决策模型路由润色，碎碎念另存',
+      en: 'Mac dictation for personal agents: fast local MLX, decision-routed polish, a murmur lane'
+    },
+    fallbackStars: 0
   }
 ]
 
