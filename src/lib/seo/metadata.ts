@@ -1,10 +1,10 @@
 /** SEO-only copy. Visible headings and article metadata remain owned by their pages. */
 const sections: Record<string, [string, string, string, string]> = {
   '/': [
-    '首页',
-    'Joye 的个人博客：记录 AI Agent、软件工程与学习实践，汇集技术文章、笔记和开源项目。',
-    'Home',
-    'Joye’s personal blog on AI agents, software engineering, and learning, with technical articles, notes, and open-source projects.'
+    'Joye Huang：AI Agent 开发笔记与实战',
+    'Joye Huang 的个人博客：记录 AI Agent 开发、上下文工程、RAG 检索与开源项目实践，汇集深度长文与技术笔记。',
+    'Joye Huang: AI Agent Engineering Notes & Projects',
+    'Joye Huang’s technical blog on AI agent engineering, context & harness design, RAG retrieval notes, and open-source projects.'
   ],
   '/about': [
     '关于我',
@@ -66,7 +66,9 @@ export function sectionMetadata(pathname: string) {
   const en = /^\/en(?:\/|$)/.test(pathname)
   const bare = (en ? pathname.slice(3) : pathname).replace(/\/$/, '') || '/'
   const copy = sections[bare]
-  return copy ? { title: copy[en ? 2 : 0], description: copy[en ? 3 : 1] } : undefined
+  return copy
+    ? { title: copy[en ? 2 : 0], description: copy[en ? 3 : 1], exactTitle: bare === '/' }
+    : undefined
 }
 
 export function listingMetadata(

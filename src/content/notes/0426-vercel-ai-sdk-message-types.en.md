@@ -1,6 +1,6 @@
 ---
-title: Message Types in the Vercel AI SDK
-description: "Notes on how the Vercel AI SDK layers its Message types, its SSE streaming protocol, and practical state-management advice for real-world development."
+title: "Vercel AI SDK: toUIMessageStreamResponse, UIMessage & Persistence"
+description: "How Vercel AI SDK separates UIMessage and ModelMessage, what toUIMessageStreamResponse() streams over SSE, and why to persist UIMessage first."
 date: 2026-04-10
 updatedDate: 2026-04-10
 tags:
@@ -21,25 +21,13 @@ translationKey: '0426-vercel-ai-sdk-message-types'
 
 ## Core idea
 
-This note is mainly about the two message models in Vercel AI SDK 6.x:
+In Vercel AI SDK 6.x, **`toUIMessageStreamResponse()`** is the protocol bridge that turns `streamText()`'s internal `fullStream` events into a standardized **SSE Data Stream Protocol** (`text/event-stream`) response for `useChat()`, and **message persistence should store `UIMessage` first** rather than `ModelMessage`.
 
-- `ModelMessage`
-- `UIMessage`
+The short answers to the three questions that come up most often:
 
-Both look like "chat messages," but their responsibilities are completely different.
-
-A more accurate way to think about it:
-
-- `ModelMessage` is the input format the model sees
-- `UIMessage` is the complete message format that the frontend and application state management see
-
-The core value of this design isn't simply that the type names changed — it's that "model context" and "UI state" are now cleanly separated, which cuts down on the chaos around tool calls, streaming rendering, and message persistence.
-
-This thread also added another crucial layer of understanding:
-
-- What `streamText()` returns is not "raw SSE"
-- The actual streaming protocol gets wrapped one step later, at `fullStream -> toUIMessageStreamResponse()`
-- What the frontend `useChat()` consumes is the AI SDK's standardized **SSE Data Stream Protocol**
+- **What `toUIMessageStreamResponse()` actually does**: `streamText()` itself does not emit raw SSE — it normalizes provider chunks into `fullStream` (`TextStreamPart`), and `toUIMessageStreamResponse()` encodes those events as SSE `data: ...\n\n` frames so frontend `useChat()` can update `UIMessage.parts` in real time.
+- **Which message type to persist**: persist `UIMessage` (with `id`, `role`, `metadata`, and structured `parts`) as your application source of truth, and convert it to `ModelMessage` only when calling the LLM (`streamText`, `generateText`, `streamObject`). Saving only `ModelMessage` loses tool-call lifecycles, streaming stages, reasoning, citations, and custom parts when restoring chat history.
+- **`ModelMessage` vs `UIMessage`**: `ModelMessage` is the clean inference input handed to the LLM; `UIMessage` is the complete frontend rendering and application state object. Separating model context from UI state cuts down on chaos around tool calls, streaming rendering, and persistence.
 
 ## Key points
 

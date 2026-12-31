@@ -15,9 +15,12 @@ type Props = SiteMeta & {
 }
 
 const { articleDate, articleModified, noindex = false, ogImage } = Astro.props
-const { title, description } = sectionMetadata(Astro.url.pathname) ?? Astro.props
+const section = sectionMetadata(Astro.url.pathname)
+const { title, description } = section ?? Astro.props
 
-const siteTitle = `${title} ${config.titleDelimiter} ${config.title}`
+const siteTitle = section?.exactTitle
+  ? title
+  : `${title} ${config.titleDelimiter} ${config.title}`
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 const socialImageURL = new URL(ogImage ? ogImage : '/og/default.png', Astro.url).href
 const socialImageAlt = `${title} social preview`
