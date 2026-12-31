@@ -1,6 +1,6 @@
 ---
-title: 'Jina Embeddings API: A Deep Dive'
-description: Working notes on Jina Embeddings — multilingual retrieval, long context, Late Chunking, and how to choose between v4 and v5.
+title: 'Jina Embeddings v4 vs v5: API, Late Chunking & Qwen3 Comparison'
+description: 'Practical guide to Jina Embeddings v4 (3.8B multimodal) vs v5 (sub-1B text RAG): hosted API limits, Late Chunking, Matryoshka, and Qwen3 tradeoffs.'
 date: 2026-03-14
 updatedDate: 2026-04-16
 tags:
@@ -23,25 +23,15 @@ translationKey: '0326-jina-embeddings-api-deep-dive'
 
 ## Core content
 
-This card started life as a cleanup of a Gemini conversation, but this time I actually opened a browser and read Jina's official product page along with the v4 and v5 release notes. That fixed my earlier problem of "writing down conclusions without ever really reading the new pages."
+**Short answer**: choose **Jina Embeddings v4** (3.8B) when you need multimodal retrieval across visually rich documents (charts, tables, diagrams, screenshots), and choose **Jina Embeddings v5** (`v5-text-small` 677M / `v5-text-nano` 239M) when you want production-friendly pure-text RAG with long context, Matryoshka dimension compression, and low deployment cost. For Chinese or rerank-sensitive workloads, pairing **Jina recall + Qwen3 rerank** is often stronger than betting on a single vendor.
 
-What I wanted to re-confirm this time:
+| Model | Positioning | Size & context | Key engineering features |
+| --- | --- | --- | --- |
+| **Jina v4** | Multimodal & visually rich retrieval | 3.8B (`Qwen2.5-VL-3B-Instruct`), 32K native (hosted API capped at 8K) | Single-vector (2048 → 128 dims) + multi-vector (128 dims/token) for late interaction |
+| **Jina v5-text** | Production pure-text RAG & edge deployment | `small` 677M (32K), `nano` 239M (8K) | 4 task-specific LoRA adapters, Matryoshka truncation, GGUF / MLX / vLLM, retrieval 63.28 vs v4's 63.62 |
+| **Jina + Qwen3** | Two-stage multilingual / Chinese RAG | Jina v5-small recall + Qwen3-Reranker-4B/8B | Combines Jina's long-document efficiency with Qwen3's Chinese/multilingual ranking accuracy |
 
-- How Jina officially positions its embeddings product right now
-- Whether v4's real selling point is genuinely more than just "multimodal"
-- Whether v5 is really about being "stronger," or about being "better suited for production deployment"
-- Which claims come from pages I actually read versus secondhand summaries from before
-
-The conclusion up front:
-
-> If the goal is multilingual retrieval, long-document RAG, or eventually extending into multimodal retrieval, Jina is still very much worth a serious look. But more precisely, **v4 is more like infrastructure for multimodal / visually-rich retrieval, while v5 is more like a production-oriented, compressed text-embedding base layer.**
-
-After actually reading through the pages, my judgment got more concrete:
-
-- Jina's strength isn't just benchmark scores
-- It clearly cares about **retrieval-task specialization**, **long context**, **dimension compression**, and **deployment form factor**
-- The product page itself already frames embeddings explicitly as the foundation for **search / RAG / agent** use cases, not as a plain model showcase
-- The division of labor between v4 and v5 is clearer — and more engineering-driven — than I'd written before
+These working notes are distilled directly from Jina's official product page (`jina.ai/embeddings/`), the v4 and v5 release notes, and a comparison against OpenAI, Voyage, and Qwen3-Embedding. Jina's main differentiator isn't just benchmark scores — it focuses on **retrieval-task specialization**, **long context**, **Late Chunking**, **dimension compression**, and **deployment form factor** for search, RAG, and agent pipelines.
 
 ## Key points
 

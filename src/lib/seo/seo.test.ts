@@ -44,8 +44,16 @@ async function temporary(fn: (dir: string) => Promise<void>) {
 
 describe('metadata and sitemap', () => {
   test('localized sections and meaningful pagination', () => {
-    expect(sectionMetadata('/about')?.title).toBe('关于我')
-    expect(sectionMetadata('/en/about')?.title).toBe('About')
+    expect(sectionMetadata('/')).toMatchObject({
+      title: 'Joye Huang：AI Agent 开发笔记与实战',
+      exactTitle: true
+    })
+    expect(sectionMetadata('/en')).toMatchObject({
+      title: 'Joye Huang: AI Agent Engineering Notes & Projects',
+      exactTitle: true
+    })
+    expect(sectionMetadata('/about')).toMatchObject({ title: '关于我', exactTitle: false })
+    expect(sectionMetadata('/en/about')).toMatchObject({ title: 'About', exactTitle: false })
     expect(sectionMetadata('/blog/existing/post')).toBeUndefined()
     expect(listingMetadata('notes', false, 2, ['实际笔记标题'], 'ai').title).toContain('第 2 页')
     expect(listingMetadata('blog', true, 1, ['Real article'], 'AI').description).toContain(

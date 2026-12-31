@@ -1,6 +1,6 @@
 ---
-title: "Faiss vs Chroma: Vector Store Selection Tradeoffs"
-description: "Notes on how Faiss, Chroma, and adjacent vector stores position themselves for RAG / vector retrieval, plus the tradeoffs across ANN index algorithms."
+title: "Faiss vs Chroma (and Milvus, Qdrant, pgvector): How to Choose"
+description: "Side-by-side comparison of Faiss vs Chroma for RAG — persistence, metadata filtering, scale, and HNSW vs IVF — plus when to pick Milvus, Qdrant, or pgvector."
 date: 2026-04-16
 updatedDate: 2026-05-20
 tags:
@@ -28,13 +28,19 @@ translationKey: '0426-faiss-vs-chroma-vector-store-tradeoffs'
 
 ## Core idea
 
-This note is about **how Faiss, Chroma, and neighboring vector stores position themselves within a RAG / vector retrieval system**.
+**Choose Chroma** when you want an out-of-the-box lightweight vector database to spin up local RAG or small-to-medium apps (<10M vectors) with built-in persistence and metadata filtering. **Choose Faiss** when you need a low-level, high-performance vector index library (CPU/GPU, millions to billion+ scale) and are willing to build persistence, filtering, and serving yourself.
 
-If I had to keep just one sentence:
+| Dimension | Faiss | Chroma |
+| --- | --- | --- |
+| **Role** | Low-level vector index library (not a full DB) | Lightweight embedded / server vector database |
+| **License** | BSD | Apache 2.0 |
+| **Target scale** | Millions to billion+ (strong GPU acceleration) | Small-to-medium (<10M vectors; SPANN in cloud) |
+| **Default index** | HNSW + full IVF family (`IVF_FLAT`, `IVF_PQ`, `IVF_SQ8`) | HNSW (4x faster after 2025 Rust rewrite) |
+| **Persistence** | Manual (manage index files yourself) | Built-in (DuckDB + Parquet) |
+| **Metadata filtering** | Requires an external store | Native SQL-like metadata filtering |
+| **Best for** | Research, custom hundred-million-scale search | Rapid RAG prototyping, local dev, LangChain / LlamaIndex |
 
-> **Faiss is more like a low-level, high-performance vector index engine; Chroma is more like a developer-friendly, lightweight vector database. Once you're actually choosing for production, you also have to weigh Milvus, pgvector, Qdrant, Weaviate, and the ANN index algorithms underneath them.**
-
-So this note isn't really "Faiss vs Chroma" — it uses those two as entry points to map out the tradeoff logic of the whole **vector store / index layer**.
+In real production selection, you also need to compare **Milvus** (distributed large-scale), **pgvector** (zero extra infra if already on Postgres), **Qdrant** (strong payload filtering), **Weaviate** (hybrid search + graph), and the underlying **ANN index algorithms** (Flat, IVF, HNSW) covered below.
 
 ## Key points
 
@@ -273,14 +279,6 @@ So the more accurate question usually isn't:
 but rather:
 
 > "What do I need right now — low-level index capability, development efficiency, filtering capability, or large-scale production-system capability?"
-
-## To be filled in
-
-1. Migration paths for Faiss, Milvus, Qdrant, Weaviate, and pgvector in real production RAG
-2. The performance boundaries of HNSW vs IVF under different filter conditions (e.g., HNSW's degradation curve after filtering out 90% of nodes)
-3. Actual compression-ratio and speed numbers for PQ / SQ / Binary Quantization at different recall thresholds
-4. How to design the system when combining hybrid search, rerankers, and metadata filtering
-5. A GPU-acceleration comparison across the databases (Faiss GPU vs Milvus GPU vs Qdrant on-disk)
 
 ## Related links / sources
 
